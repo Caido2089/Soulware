@@ -26,7 +26,7 @@ for language in ("RU", "EN"):
     assert "scripts/" not in prompt and "references/" not in prompt
 
 def run(script, *args):
-    return json.loads(subprocess.check_output([sys.executable, "-X", "utf8", skill/script, *args]))
+    return json.loads(subprocess.check_output([sys.executable, "-B", "-X", "utf8", skill/script, *args]))
 
 with tempfile.TemporaryDirectory() as tmp:
     source, draft = Path(tmp)/"source.txt", Path(tmp)/"draft.txt"
@@ -86,4 +86,19 @@ with tempfile.TemporaryDirectory() as tmp:
     with zipfile.ZipFile(clean(doc)) as z:
         assert b"Report 2026" in z.read("word/document.xml")
         assert b"ChatGPT" not in z.read("docProps/core.xml")
-print("Standalone skill, style, source comparison and local TXT/PNG/DOCX checks passed.")
+
+import hashlib
+wm_root = skill / "scripts/watermarks"
+manifest = json.loads((skill / "references/watermarks-manifest.json").read_text("utf8"))
+for name, digest in manifest["sha256"].items():
+    assert hashlib.sha256((skill/name).read_bytes()).hexdigest() == digest, name
+modules = list(wm_root.glob("*.py"))
+assert len(modules) == 35
+for module in modules:
+    compile(module.read_bytes(), str(module), "exec")
+corpus = skill / "benchmarks/corpus"
+audit = run("scripts/watermarks/audit_dir.py", corpus, "--json")
+assert audit["files_scanned"] == 8 and audit["summary"]["read"] == 8
+score = run("scripts/watermarks/score_stylometry.py", corpus/"coffee-brewing.txt", "--json")
+assert score["word_count"] == 88 and score["score"] is not None
+print("Verified 35 modules, 50 upstream hashes, corpus audit, style, source and TXT/PNG/DOCX checks.")
