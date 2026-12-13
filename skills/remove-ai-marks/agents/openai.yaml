@@ -1,0 +1,3 @@
+interface:
+  display_name: "Watermarks Remover"
+  short_description: "Отдельная проверка и очистка технических меток"

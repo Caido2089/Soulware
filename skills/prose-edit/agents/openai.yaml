@@ -1,0 +1,3 @@
+interface:
+  display_name: "Только редактура"
+  short_description: "Правка стиля без диагностики и обработки файлов"
