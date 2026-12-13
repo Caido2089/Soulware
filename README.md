@@ -1,29 +1,23 @@
 # Prosecraft
 
-A Russian and English writing toolkit for Codex. Edit a draft in its own voice, review recurring patterns, and compare passages with sources. Technical metadata tools are optional.
+One Codex skill for drafting, proofreading, style review and source comparison. Copy [skills/prosecraft](skills/prosecraft) to `~/.codex/skills/prosecraft` and start a new chat. No other Codex skills or server are required. The bundled Watermarks Remover CLI runs locally with Python 3.12.
 
-## Quick start
-
-Copy all six folders from [skills](skills) to `~/.codex/skills/` and start a new chat. Try `$prosecraft Edit this paragraph in English. Keep the quotes and figures unchanged.` Python 3.9+ runs the optional local checks. The metadata service is only needed for explicit technical requests.
-
-## Как пользоваться
-
-| Вызов | Пример |
-| --- | --- |
-| `$prosecraft` | Вычитай текст на языке оригинала и сравни его с приложенной статьёй. |
-| `$natural-writing` | Проверь отчёт по источникам, отредактируй его и сверь цитаты ещё раз. |
-| `$prose-edit` | Сократи письмо, сохрани мой тон и обращение на «ты». |
-| `$ai-style-review` | Отметь шаблонные фразы и объясни, что в них мешает. Текст оставь как есть. |
-| `$source-overlap` | Сверь статью с приложенными материалами. Где нужна ссылка? |
-| `$remove-ai-marks` | Проверь технические метки в моей копии документа без изменений. |
-
-Объединённый режим выбирает нужные этапы по запросу. Для проверки метаданных или очистки укажи это явно. Для обычной редактуры сервис не нужен.
+> `$prosecraft Edit this paragraph in English. Keep the quotes and figures unchanged.`
 
 ## Установка
 
-Скопируй выбранные каталоги из [skills](skills) в папку навыков Codex (`~/.codex/skills`). Для полного набора скопируй все шесть. Если папка с таким именем уже есть, сначала сравни версии. Открой новый диалог и вызови навык по имени.
+[Скачай архив](https://github.com/Caido2089/Prosecraft/archive/refs/heads/main.zip) и распакуй его. Скопируй только папку `skills/prosecraft` целиком в `~/.codex/skills/`. В Windows итоговый путь к основному файлу должен быть `%USERPROFILE%\.codex\skills\prosecraft\SKILL.md`. Открой новый диалог.
 
-Для локальных скриптов нужен Python 3.9 или новее. Используется стандартная библиотека. Проверить установочный комплект можно из корня проекта командой `python -X utf8 tests/check.py`.
+При обновлении старой версии замени папку `prosecraft`. Установленные ранее отдельные навыки можно оставить. Prosecraft работает самостоятельно.
+
+## Одна команда
+
+- `$prosecraft Сократи письмо, сохрани мой тон и обращение на «ты».`
+- `$prosecraft Найди шаблонные фразы. Оставь исходный текст без изменений.`
+- `$prosecraft Сверь статью с приложенными материалами, отредактируй её и проверь цитаты ещё раз.`
+- `$prosecraft Проверь технические метки в моей копии документа без изменений.`
+
+Для запуска скриптов рекомендуется Python 3.12. Используется стандартная библиотека. Проверить установочный комплект можно из корня проекта командой `python -X utf8 tests/check.py`.
 
 ## Что проверяется
 
@@ -31,8 +25,10 @@ Copy all six folders from [skills](skills) to `~/.codex/skills/` and start a new
 
 Анализатор стиля показывает повторы и фразы, которые стоит перечитать. По ним нельзя достоверно определить автора. Сравнение текстов ищет совпадения от семи слов в предоставленных файлах. Оценивать пересказы, ссылки и смысл совпадений нужно в контексте. Доступ к закрытым базам вузов в комплект не входит.
 
-## Технические метки
+## Встроенный Watermarks Remover
 
-Для этого режима отдельно запусти [Watermarks Remover](https://github.com/guillaumemeyer/watermarks-remover) по инструкции проекта. По умолчанию клиент обращается к `http://127.0.0.1:8765`. Сервер и ключи в комплект не входят. Работай с собственными материалами или с разрешения владельца. Сохраняй исходник и соблюдай требования к раскрытию использования ИИ.
+Проверка невидимых символов и метаданных запускается локально из папки навыка. Сервис, Docker и ключи API не нужны. По просьбе об очистке Prosecraft сохраняет результат отдельно и повторно проверяет копию.
 
-Материалы в `skills/remove-ai-marks` и технические инструкции в `skills/natural-writing/references` основаны на Watermarks Remover, © 2026 Guillaume Meyer and contributors. [Лицензия MIT для этого компонента](LICENSE-watermarks.txt).
+Для некоторых операций с PDF и вложениями могут понадобиться ExifTool, qpdf или Ghostscript. Модели для обработки пикселей, звука и статистических меток в комплект не входят. Удаление метаданных может нарушить цифровую подпись. Обрабатывай материалы, на которые у тебя есть права.
+
+Восемь модулей в `scripts/watermarks` и сопроводительные материалы взяты из [Watermarks Remover](https://github.com/guillaumemeyer/watermarks-remover/tree/43f0c346102901656e83c06464a71931b5812687/service/scripts), © 2026 Guillaume Meyer and contributors. [Лицензия MIT для этого компонента](LICENSE-watermarks.txt).

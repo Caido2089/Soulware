@@ -4,26 +4,36 @@ import subprocess
 import sys
 import tempfile
 
-skills = Path(__file__).resolve().parents[1] / "skills"
-for name in ("prosecraft", "natural-writing", "prose-edit", "source-overlap", "ai-style-review", "remove-ai-marks"):
-    assert ("name: " + name + "\n") in (skills/name/"SKILL.md").read_text("utf8")
-    assert (skills/name/"agents/openai.yaml").is_file()
+root = Path(__file__).resolve().parents[1]
+skill = root / "skills" / "prosecraft"
+assert list(root.rglob("SKILL.md")) == [skill / "SKILL.md"]
+entry = (skill / "SKILL.md").read_text("utf8")
+assert "name: prosecraft\n" in entry
+assert (skill / "agents/openai.yaml").is_file()
+import re
+for doc in [skill / "SKILL.md", *skill.glob("references/*.md")]:
+    body = doc.read_text("utf8")
+    assert not re.search(r"\$(?:natural-writing|prose-edit|source-overlap|ai-style-review|remove-ai-marks)\b", body)
+    for link in re.findall(r"\]\((references/[^)]+)\)", body):
+        assert (skill / link).is_file()
+for link in re.findall(r"`\./([a-z-]+\.md)`", (skill / "references/watermarks.md").read_text("utf8")):
+    assert (skill / "references" / link).is_file()
 
 def run(script, *args):
-    return json.loads(subprocess.check_output([sys.executable, "-X", "utf8", skills/script, *args]))
+    return json.loads(subprocess.check_output([sys.executable, "-X", "utf8", skill/script, *args]))
 
 with tempfile.TemporaryDirectory() as tmp:
     source, draft = Path(tmp)/"source.txt", Path(tmp)/"draft.txt"
     source.write_text("В мае библиотека открыла второй зал для вечерних занятий.", "utf8")
     draft.write_text("Следует отметить, что в мае библиотека открыла второй зал для вечерних занятий.", "utf8")
-    assert run("ai-style-review/scripts/review.py", draft)
-    assert run("source-overlap/scripts/compare.py", draft, source)["matches"][0]["words"] == 9
+    assert run("scripts/review.py", draft)
+    assert run("scripts/compare.py", draft, source)["matches"][0]["words"] == 9
     draft.write_text("Марина, пришли смету до пятницы.", "utf8")
-    assert not run("ai-style-review/scripts/review.py", draft)
-    assert not run("source-overlap/scripts/compare.py", draft, source)["matches"]
+    assert not run("scripts/review.py", draft)
+    assert not run("scripts/compare.py", draft, source)["matches"]
     def review(text):
         draft.write_text(text, encoding="utf8")
-        return run("ai-style-review/scripts/review.py", draft)
+        return run("scripts/review.py", draft)
 
     assert len(review("In today’s world, experts believe that this plays a key role.")) == 3
     assert review("В современном\u00a0мире люди читают книги.")
@@ -33,9 +43,41 @@ with tempfile.TemporaryDirectory() as tmp:
         prefix = "Расходы отдела изменились за месяц на "
         source.write_text(prefix + original, encoding="utf8")
         draft.write_text(prefix + changed, encoding="utf8")
-        assert not run("source-overlap/scripts/compare.py", draft, source)["matches"]
+        assert not run("scripts/compare.py", draft, source)["matches"]
     for phrase in ["The library opened a second reading room in May.", "La biblioteca abrió una segunda sala de lectura en mayo."]:
         for path in (source, draft):
             path.write_text(phrase, encoding="utf8")
-        assert run("source-overlap/scripts/compare.py", draft, source)["matches"]
-print("Six skill entry points and both local checks passed.")
+        assert run("scripts/compare.py", draft, source)["matches"]
+
+    import struct, zlib, zipfile
+    def wm(name, *args):
+        result = subprocess.run([sys.executable, "-B", "-X", "utf8", skill/"scripts/watermarks"/(name+"_file.py"), *args, "--json"], capture_output=True)
+        assert result.returncode in (0, 1) and result.stdout, result.stderr
+        return json.loads(result.stdout)
+    def clean(src):
+        original = src.read_bytes()
+        dest = src.with_name("copy"+src.suffix)
+        wm("inspect",src)
+        wm("clean",src,"-o",dest,"--keep-non-ai-metadata")
+        assert original == src.read_bytes()
+        wm("inspect",dest)
+        return dest
+    draft.write_text("До\u200bход", encoding="utf8")
+    assert wm("inspect",draft)["suspicious_total"] == 1
+    assert clean(draft).read_text("utf8") == "Доход"
+    def chunk(tag, data):
+        return struct.pack(">I", len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data))
+    png = Path(tmp)/"test.png"
+    pixels = chunk(b"IDAT",zlib.compress(bytes([0,10,20,30])))
+    png.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",1,1,8,2,0,0,0))+chunk(b"tEXt",b"Software\0ChatGPT")+pixels+chunk(b"IEND",b""))
+    data = clean(png).read_bytes()
+    assert pixels in data and b"ChatGPT" not in data
+    doc = Path(tmp)/"test.docx"
+    with zipfile.ZipFile(doc,"w") as z:
+        z.writestr("[Content_Types].xml",'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+        z.writestr("word/document.xml",'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Report 2026</w:t></w:r></w:p></w:body></w:document>')
+        z.writestr("docProps/core.xml",'<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>ChatGPT</dc:creator></cp:coreProperties>')
+    with zipfile.ZipFile(clean(doc)) as z:
+        assert b"Report 2026" in z.read("word/document.xml")
+        assert b"ChatGPT" not in z.read("docProps/core.xml")
+print("Standalone skill, style, source comparison and local TXT/PNG/DOCX checks passed.")
