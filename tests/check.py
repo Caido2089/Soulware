@@ -102,3 +102,24 @@ assert audit["files_scanned"] == 8 and audit["summary"]["read"] == 8
 score = run("scripts/watermarks/score_stylometry.py", corpus/"coffee-brewing.txt", "--json")
 assert score["word_count"] == 88 and score["score"] is not None
 print("Verified 35 modules, 50 upstream hashes, corpus audit, style, source and TXT/PNG/DOCX checks.")
+
+with tempfile.TemporaryDirectory() as tmp:
+    a, b = Path(tmp)/"source.txt", Path(tmp)/"draft.txt"
+    a.write_text("В мае выручка может вырасти на +8 % [1].\n«Отчёт» не опубликован.", encoding="utf8")
+    b.write_text("В мае выручка выросла на −8 % [2].\n«Обзор» опубликован.", encoding="utf8")
+    changes = run("scripts/assist.py","check",a,b)["changes"]
+    assert changes["numbers"] == {"removed":["+8%"], "added":["-8%"]}
+    assert {"negations","qualifiers","quotes","citations"} <= changes.keys()
+    assert not run("scripts/assist.py","check",a,a)["changes"]
+    assert run("scripts/assist.py","profile",a,b)[0]["limited_sample"]
+    result = run("scripts/assist.py","evidence",b,a)
+    assert result["rows"][0]["candidates"][0]["source_line"] == 1
+    a.write_text("Выручка 5.\nРасходы 7.",encoding="utf8")
+    b.write_text("Выручка 7.\nРасходы 5.",encoding="utf8")
+    assert len(run("scripts/assist.py","check",a,b)["line_changes"]) == 2
+    for example in ["Les études montrent", "En el mundo actual", "Studien zeigen", "No mundo atual", "Gli esperti concordano"]:
+        a.write_text(example,encoding="utf8")
+        assert run("scripts/review.py",a)
+    a.write_text("„Studien zeigen“",encoding="utf8")
+    assert not run("scripts/review.py",a)
+print("Author samples, evidence, revision and multilingual checks passed.")
