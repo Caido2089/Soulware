@@ -1,0 +1,4 @@
+# Preserve exact upstream bytes on every platform for the SHA-256 manifest.
+skills/soulware/benchmarks/** -text
+skills/soulware/config/clean_strategy.json -text
+skills/soulware/scripts/watermarks/** -text
