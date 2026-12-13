@@ -5,10 +5,10 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-skill = root / "skills" / "prosecraft"
+skill = root / "skills" / "soulware"
 assert list(root.rglob("SKILL.md")) == [skill / "SKILL.md"]
 entry = (skill / "SKILL.md").read_text("utf8")
-assert "name: prosecraft\n" in entry
+assert "name: soulware\n" in entry
 assert (skill / "agents/openai.yaml").is_file()
 import re
 for doc in [skill / "SKILL.md", *skill.glob("references/*.md")]:

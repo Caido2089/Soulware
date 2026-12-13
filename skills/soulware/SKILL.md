@@ -1,12 +1,12 @@
 ---
-name: prosecraft
+name: soulware
 description: >-
-  Prosecraft (Прозкрафт) — multilingual drafting, editing, proofreading, style review and citation checks.
+  Soulware — multilingual drafting, editing, proofreading, style review and citation checks.
   Используй для написания и редактуры текстов, проверки грамотности, шаблонных оборотов, цитат и заимствований.
   Технические метки и метаданные проверяй или удаляй только по явному запросу.
 ---
 
-# Prosecraft
+# Soulware
 
 Выбери только нужные этапы по запросу. Все инструкции и скрипты находятся внутри этой папки. Не вызывай другие текстовые навыки. Если нет задачи и материала, уточни, что написать или проверить.
 
