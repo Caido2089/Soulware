@@ -1,21 +1,37 @@
 # Soulware
 
-One Codex skill for drafting, proofreading, style review and source comparison. Copy [skills/soulware](skills/soulware) to `~/.codex/skills/soulware` and start a new chat. No other Codex skills or server are required. The bundled Watermarks Remover CLI runs locally with Python 3.12.
+Use Soulware in any chat with the [English prompt](prompts/Soulware-EN.txt) or the [Russian prompt](prompts/Soulware-RU.txt). Paste the instructions, then send your draft. For local checks, install the [full agent skill](skills/soulware).
 
-> `$soulware Edit this paragraph in English. Keep the quotes and figures unchanged.`
+## В обычном чате
 
-## Установка
+1. Открой [русскую](prompts/Soulware-RU.txt) или [английскую](prompts/Soulware-EN.txt) версию. Обе сохраняют язык исходного текста.
+2. Скопируй содержимое целиком в начало нового чата. Это работает как обычная инструкция для ChatGPT, Claude, Gemini, DeepSeek, Qwen или другой модели, которая следует текстовым инструкциям.
+3. Отправь задачу и сам текст. Например, «Сократи письмо до двух абзацев. Сохрани обращение на “ты” и срок оплаты».
 
-[Скачай архив](https://github.com/Caido2089/Soulware/archive/refs/heads/main.zip) и распакуй его. Скопируй только папку `skills/soulware` целиком в `~/.codex/skills/`. В Windows итоговый путь к основному файлу должен быть `%USERPROFILE%\.codex\skills\soulware\SKILL.md`. Открой новый диалог.
+Чтобы использовать правила повторно, сохрани их в [инструкциях проекта ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) или в [Gem для Gemini](https://support.google.com/gemini/answer/15235603). В чате не требуется команда со знаком доллара.
 
-Если у тебя уже была предыдущая версия под другим названием, замени её папку на `soulware`, чтобы не было двух копий. Установленные ранее отдельные навыки можно оставить. Soulware работает самостоятельно.
+Текстовая версия помогает с редактурой и разбором предоставленных материалов. Она не устанавливает Python, не открывает доступ к закрытым базам и сама по себе не обрабатывает метаданные. Содержимое чата получает выбранный сервис. Для конфиденциальных документов учитывай его условия.
 
-## Одна команда
+## Полная версия для ассистентов с поддержкой навыков
 
-- `$soulware Сократи письмо, сохрани мой тон и обращение на «ты».`
-- `$soulware Найди шаблонные фразы. Оставь исходный текст без изменений.`
-- `$soulware Сверь статью с приложенными материалами, отредактируй её и проверь цитаты ещё раз.`
-- `$soulware Проверь технические метки в моей копии документа без изменений.`
+[Скачай проект](https://github.com/Caido2089/Soulware/archive/refs/heads/main.zip) и распакуй его. Скопируй папку `skills/soulware` целиком в один из каталогов ниже. Внутри папки `soulware` должен лежать `SKILL.md`.
+
+| Среда | Куда поместить папку или как загрузить |
+| --- | --- |
+| Codex | `~/.codex/skills/` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `~/.gemini/skills/` |
+| [Copilot в VS Code](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) | `.github/skills/` в проекте |
+| [Claude с поддержкой загрузки навыков](https://support.claude.com/en/articles/12512180-using-skills-in-claude) | Упакуй только папку `soulware` в ZIP и загрузи в разделе Skills. Архив всего репозитория не подходит. |
+
+Открой новый диалог. В Codex можно написать `$soulware`, в Claude Code — `/soulware`. В других средах попроси применить Soulware. Запуск скриптов зависит от наличия Python, доступа к файлам и разрешений среды.
+
+## Примеры задач
+
+- `Сократи письмо, сохрани мой тон и обращение на «ты».`
+- `Найди шаблонные фразы. Оставь исходный текст без изменений.`
+- `Сверь статью с приложенными материалами, отредактируй её и проверь цитаты ещё раз.`
+- `Проверь технические метки в моей копии документа без изменений.`
 
 Для запуска скриптов рекомендуется Python 3.12. Используется стандартная библиотека. Проверить установочный комплект можно из корня проекта командой `python -X utf8 tests/check.py`.
 

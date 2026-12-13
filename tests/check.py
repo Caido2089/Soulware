@@ -19,6 +19,12 @@ for doc in [skill / "SKILL.md", *skill.glob("references/*.md")]:
 for link in re.findall(r"`\./([a-z-]+\.md)`", (skill / "references/watermarks.md").read_text("utf8")):
     assert (skill / "references" / link).is_file()
 
+for language in ("RU", "EN"):
+    prompt = (root / "prompts" / f"Soulware-{language}.txt").read_text("utf8")
+    assert 0 < len(prompt) <= 1500
+    assert "Soulware" in prompt and "$soulware" not in prompt
+    assert "scripts/" not in prompt and "references/" not in prompt
+
 def run(script, *args):
     return json.loads(subprocess.check_output([sys.executable, "-X", "utf8", skill/script, *args]))
 
