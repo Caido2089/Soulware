@@ -20,5 +20,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
+      - run: python -m pip install ruff==0.11.13
+      - run: ruff check --exclude watermarks skills tests
       - run: python -B -X utf8 tests/check.py
+      - run: python -B -X utf8 tests/quality.py
       - run: python -B -X utf8 skills/soulware/scripts/deps.py stems --install --run evidence prompts/Soulware-RU.txt prompts/Soulware-EN.txt --lang ru
