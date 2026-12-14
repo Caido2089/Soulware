@@ -103,10 +103,10 @@ def russian(text):
 
 
 def proofread(text):
-    from rucheck import language_tool, JAR
+    from rucheck import language_tool, JAR, clause_checks
     import shutil
 
-    findings = russian(text)
+    findings = sorted(russian(text) + list(clause_checks(text)))
     if not JAR.exists() or not shutil.which("java"):
         print(
             "LanguageTool unavailable. Spelling and punctuation not checked.",

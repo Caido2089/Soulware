@@ -182,3 +182,12 @@ if "--russian" in sys.argv:
     assert {x[0] for x in issues} == {1, 2, 3}, issues
     assert any("рыба" in x[1] for x in rucheck.language_tool("Он ни рыба, ни мясо."))
 print("Style and factual guards passed.")
+
+import rucheck  # noqa: E402
+
+assert [
+    r[0]
+    for r in rucheck.clause_checks(
+        "Я знаю что он здесь.\nМы думали что она придёт.\nЯ знаю что-то важное.\nИзвестно, что это не так.\nОн сказал что угодно."
+    )
+] == [1, 2]

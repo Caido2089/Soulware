@@ -219,3 +219,17 @@ def language_tool(text):
         size += len(line) + 2
     if rows:
         yield from lt_batch(rows)
+
+
+def clause_checks(text):
+    """High-precision prompts for clauses with an explicit subject."""
+    pattern = re.compile(
+        r"\b(?:зна(?:ю|ешь|ет|ем|ете|ют|л[аио]?)|дума(?:ю|ешь|ет|ем|ете|ют|л[аио]?)|"
+        r"сказал[аио]?|понял[аио]?|уверен[аыо]?|счита(?:ю|ешь|ет|ем|ете|ют)|"
+        r"вид(?:ел[аио]?|им|ишь|ит|ят)|вижу|сообщил[аио]?|оказалось|известно)"
+        r"[ \t]+что[ \t]+(?:он|она|они|оно|я|мы|вы|ты|это|уже|все|всё|здесь|там)\b",
+        re.IGNORECASE,
+    )
+    for n, line in enumerate(text.splitlines(), 1):
+        for match in pattern.finditer(line):
+            yield [n, match[0], "Проверь, нужна ли запятая перед придаточным с «что»."]
