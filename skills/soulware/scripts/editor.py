@@ -3,7 +3,6 @@
 import hashlib
 import json
 from pathlib import Path
-import re
 import sys
 import tempfile
 
@@ -90,47 +89,44 @@ def encode(texts):
 
 
 def russian(text):
-    import pymorphy3
+    from rucheck import agreement, CACHE, SYNTAX, VECTORS
+    import importlib.util
 
-    morph = pymorphy3.MorphAnalyzer()
-    subjects = {"он": "masc", "она": "femn", "оно": "neut", "они": "plur"}
-    out = []
-    for number, line in enumerate(text.splitlines(), 1):
-        for m in re.finditer(
-            r"\b(он|она|оно|они)[ \t]+(?:не[ \t]+)?([а-яё]+)\b", line, re.I
-        ):
-            forms = [v.tag for v in morph.parse(m[2]) if v.is_known]
-            if not forms or any(t.POS != "VERB" or t.tense != "past" for t in forms):
-                continue
-            if all(str(t.gender or t.number) != subjects[m[1].lower()] for t in forms):
-                out.append(
-                    [number, m[0], "Проверь согласование подлежащего со сказуемым."]
-                )
-        for m in re.finditer(
-            r"\b(?:согласно|вопреки|благодаря)[ \t]+([а-яё]+)\b", line, re.I
-        ):
-            forms = [v.tag for v in morph.parse(m[1]) if v.is_known]
-            if forms and all(
-                t.POS == "NOUN" and str(t.case) not in ("datv", "None") for t in forms
-            ):
-                out.append(
-                    [
-                        number,
-                        m[0],
-                        "Проверь управление. Предлог обычно требует дательного падежа.",
-                    ]
-                )
-    return out
+    ready = all((CACHE / f).is_file() for f in (SYNTAX, VECTORS)) and all(
+        importlib.util.find_spec(m) for m in ("slovnet", "navec", "razdel")
+    )
+    if not ready:
+        print(
+            "Syntax model unavailable. Adjacent agreement checks only.", file=sys.stderr
+        )
+    return agreement(text, syntax=ready)
+
+
+def proofread(text):
+    from rucheck import language_tool, JAR
+    import shutil
+
+    findings = russian(text)
+    if not JAR.exists() or not shutil.which("java"):
+        print(
+            "LanguageTool unavailable. Spelling and punctuation not checked.",
+            file=sys.stderr,
+        )
+        return findings
+    return sorted(findings + list(language_tool(text)))
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["download"]:
         download()
-    elif len(sys.argv) == 3 and sys.argv[1] == "ru":
+    elif len(sys.argv) == 3 and sys.argv[1] in ("ru", "proofread"):
         print(
             json.dumps(
-                russian(Path(sys.argv[2]).read_text("utf-8-sig")), ensure_ascii=False
+                (proofread if sys.argv[1] == "proofread" else russian)(
+                    Path(sys.argv[2]).read_text("utf-8-sig")
+                ),
+                ensure_ascii=False,
             )
         )
     else:
-        sys.exit("editor.py download | ru INPUT")
+        sys.exit("editor.py download | ru INPUT | proofread INPUT")

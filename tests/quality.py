@@ -153,3 +153,32 @@ if "--editor" in sys.argv:
         result = assist.evidence(left, right, model="minilm")
         assert key in result[0]["candidates"][0]["review"]
     print("Similar text with changed numbers and negation flagged.")
+
+
+import ru_style  # noqa: E402
+
+assert ru_style.signal("Short English sample.")["status"] == "outside_russian_reference"
+assert ru_style.signal("Небольшой текст.")["status"] == "insufficient_length"
+assert "location" in assist.delta("на севере страны", "на юге страны")
+assert "time" in assist.delta("до начала", "после начала")
+for left, right in [
+    ("в северной части", "в южной части"),
+    ("north of town", "south of town"),
+]:
+    row = assist.evidence(left + " district", right + " district")[0]["candidates"][0]
+    assert row["status"] == "check_differences" and "location" in row["verify_facts"]
+if "--russian" in sys.argv:
+    import rucheck
+
+    cases = [
+        "Они вчера пришёл.",
+        "Вернулась он домой.",
+        "Они пошёл.",
+        "Она уже пришла.",
+        "Они вышли во двор.",
+        "Он шёл, благодаря небеса.",
+    ]
+    issues = rucheck.agreement("\n".join(cases), syntax=True)
+    assert {x[0] for x in issues} == {1, 2, 3}, issues
+    assert any("рыба" in x[1] for x in rucheck.language_tool("Он ни рыба, ни мясо."))
+print("Style and factual guards passed.")

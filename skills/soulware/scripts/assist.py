@@ -18,6 +18,8 @@ PATTERNS = {
     "links": r'https?://[^\s<>"»\)]+|10\.\d{4,9}/[^\s<>"»\)]+',
     "negations": r"\b(?:не|нет|без|нельзя|никогда|not|never|no|without|nicht|kein|pas|sans|sin|não|non)\b|没有|并非",
     "qualifiers": r"\b(?:может|могут|примерно|около|предварительно|вероятно|may|might|could|about|estimate[ds]?|environ|puede|etwa|circa)\b",
+    "location": r"\b(?:север(?:н\w*|[аеу]|ом)?|юг(?:[аеу]|ом)?|южн\w*|запад(?:н\w*|[аеу]|ом)?|восток(?:[аеу]|ом)?|восточн\w*|north(?:ern)?|south(?:ern)?|east(?:ern)?|west(?:ern)?)\b",
+    "time": r"\b(?:до|после|раньше|позже|вчера|завтра|сегодня|before|after|yesterday|tomorrow|today)\b",
     "direction": r"\b(?:рост|вырос\w*|сниз\w*|упал\w*|увелич\w*|сократ\w*|rose|fell|increas\w*|decreas\w*)\b",
 }
 LANG = dict(
@@ -145,21 +147,51 @@ def evidence(draft, source, stem=None, model=None):
             )
 
     results = []
+    # Penalize source vectors that match many queries equally well.
+    # Keep raw cosine in output. Never treat a ranking score as factual support.
+    margin = bool(model and min(len(a), len(b)) >= 20 and len(a) * len(b) <= 8000000)
+    if margin:
+        import numpy as np
+
+        matrix = vectors[: len(a)] @ vectors[len(a) :].T
+        penalty = np.partition(matrix, -4, axis=0)[-4:].mean(axis=0) * 0.5
     for i, (n, text) in enumerate(a):
-        top = sorted(((sim(i, len(a) + j), j) for j in range(len(b))), reverse=True)[:3]
+        if margin:
+            top = [
+                (float(matrix[i, j]), int(j))
+                for j in np.argsort(penalty - matrix[i], kind="stable")[:3]
+            ]
+        else:
+            top = sorted(
+                ((sim(i, len(a) + j), j) for j in range(len(b))), reverse=True
+            )[:3]
+        candidates = []
+        for score, j in top:
+            if score <= 0:
+                continue
+            differences = delta(b[j][1], text)
+            critical = sorted(
+                set(differences)
+                & {
+                    "numbers",
+                    "location",
+                    "time",
+                    "negations",
+                    "qualifiers",
+                    "direction",
+                }
+            )
+            candidates.append(
+                {
+                    "source_line": b[j][0],
+                    "similarity": round(score, 4),
+                    "review": differences,
+                    "verify_facts": critical,
+                    "status": "check_differences" if critical else "candidate_only",
+                }
+            )
         results.append(
-            {
-                "draft_line": n,
-                "candidates": [
-                    {
-                        "source_line": b[j][0],
-                        "similarity": round(score, 4),
-                        "review": delta(b[j][1], text),
-                    }
-                    for score, j in top
-                    if score > 0
-                ],
-            }
+            {"draft_line": n, "candidates": candidates, "margin_ranking": margin}
         )
     return results
 

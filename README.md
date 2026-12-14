@@ -51,13 +51,22 @@ Use Soulware in any chat with the [English prompt](prompts/Soulware-EN.txt) or t
 
 ```text
 PY scripts/editor.py download
-PY scripts/editor.py ru draft.txt
+PY scripts/russian_assets.py syntax
+PY scripts/russian_assets.py spelling
+PY scripts/editor.py proofread draft.txt
+PY scripts/ru_style.py draft.txt
 PY scripts/assist.py evidence draft.txt source.txt --minilm
 PY scripts/assist.py profile sample.txt --save style.json
 PY scripts/assist.py profile draft.txt --base style.json
 ```
 
 [Многоязычная MiniLM](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2/tree/2c4055b12046f11709e9df2c122e59ffbdc2f900) и токенизатор занимают около 135 МБ. Для сравнения после установки интернет не требуется. Профиль сохраняет показатели стиля без исходного текста. Для добавления образцов укажи старый профиль через `--base` и новый файл через `--save`.
+
+Проверка синтаксиса использует [Slovnet](https://github.com/natasha/slovnet) и [Navec](https://github.com/natasha/navec). Для локальной проверки орфографии и пунктуации используется [LanguageTool 6.5](https://languagetool.org/download/) с Java. Команды установки скачивают дополнительные ресурсы в кэш пользователя и сверяют SHA-256. Для других устройств повтори установку. Без них остаётся базовый режим. Замечания словаря не применяются автоматически.
+
+В русскоязычном режиме оценка стилистики сравнивается с 659 блоками примерно от 180 слов из [UD Russian SynTagRus r2.15](https://github.com/UniversalDependencies/UD_Russian-SynTagRus/tree/r2.15). Блоки накоплены до достижения 180 слов по границам предложений внутри документов, остатки обрезаны. Порог верхних 5 % служит поводом для вычитки, не устанавливает происхождение текста.
+
+При поиске переводов для массивов от 20 строк с каждой стороны и до 8 млн пар используется поправка на среднее сходство кандидата с четырьмя ближайшими запросами. Значение similarity остаётся исходным косинусным сходством. Изменения чисел, сторон света, отрицаний и времени требуют отдельной сверки. См. [результаты испытаний](BENCHMARKS.md).
 
 ### Как оценивать качество
 
