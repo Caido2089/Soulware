@@ -199,3 +199,7 @@ with tempfile.TemporaryDirectory() as tmp:
     a.write_text("„Studien zeigen“", encoding="utf8")
     assert not run("scripts/review.py", a)
 print("Author samples, evidence, revision and multilingual checks passed.")
+subprocess.run(
+    [sys.executable, "-B", "-X", "utf8", "-m", "unittest", "discover", "-s", "benchmarks"],
+    cwd=skill, check=True,
+)

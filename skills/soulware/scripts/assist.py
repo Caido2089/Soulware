@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from difflib import SequenceMatcher
 import json
 import math
 from pathlib import Path
@@ -10,7 +11,21 @@ import statistics
 import sys
 import unicodedata
 
-NUM = r"[+−-]?\d+(?:[ \u00a0\u202f]\d{3}\b)*(?:[.,]\d+)*(?:\s*(?:%|‰|кг|км|kg|km|(?:млн|млрд)(?:\s*(?:руб\.?|рублей|евро|долларов|USD|EUR|RUB|₽|€|\$))?|°C|рубл(?:ь|я|ей)|доллар(?:а|ов)?|евро|руб\.|USD|EUR|RUB|₽|€|\$))?"
+# NUM is searched with re.I. Keep SI prefixes case-sensitive and retain
+# the matched spelling in number_key (mW and MW differ by nine orders).
+SI = (
+    r"(?-i:(?:[пнмкМГТ]|мк)?(?:Вт|Дж|Гц|Па|В|А|Ом)|"
+    r"(?:[pnumkMGTµμ])?(?:W|J|Hz|Pa|V|A|Ω|Wh)|"
+    r"(?:[кМмГ]?Вт[·⋅]ч|(?:км|см|мм|м|km|cm|mm|m)[²³])|"
+    r"(?:мк|[мнМ])с|[munMµμ]s|мг|mg|мм|mm|мл|mL|ml|°[CFС])\b"
+)
+CURRENCY = r"(?:(?:рубл(?:ь|я|ей)|руб|доллар(?:а|ов)?|евро|USD|EUR|RUB)\b|₽|€|\$)"
+SCALE = r"(?:тыс|млн|млрд|трлн)"
+NUM = (
+    r"[+−-]?\d+(?:[ \u00a0\u202f]\d{3}(?!\d))*(?:[.,]\d+)*(?:[eE][+−-]?\d+)?"
+    rf"(?:\s*(?:%|‰|(?:кг|км|kg|km)\b|{SI}|"
+    rf"{SCALE}\b(?:\s*{CURRENCY})?|{CURRENCY}))?"
+)
 PATTERNS = {
     "numbers": NUM,
     "citations": r"\[\d+(?:[-–, ]+\d+)*\]",
@@ -51,6 +66,7 @@ def profile(text):
         if words(x)
     ]
     return dict(
+        **rhythm(text, sizes),
         words=len(words(text)),
         sentences=len(sizes),
         median_words=statistics.median(sizes) if sizes else None,
@@ -81,23 +97,83 @@ def profile(text):
     )
 
 
+def rhythm(text, sizes):
+    paragraphs = [p for p in re.split(r"\n\s*\n", text) if words(p)]
+    return {
+        "short_sentences": sum(n <= 6 for n in sizes),
+        "long_sentences": sum(n >= 20 for n in sizes),
+        "paragraphs": len(paragraphs),
+        "median_paragraph_words": statistics.median(
+            [len(words(p)) for p in paragraphs] or [0]
+        ),
+        "parentheses": text.count("("),
+        "dashes": len(re.findall(r"(?<!\S)[—–](?=\s)", text)),
+        "colons": len(re.findall(r":(?!\d)", text)),
+    }
+
+
+def numeric_text(text):
+    for key in ("links", "citations"):
+        text = re.sub(PATTERNS[key], " ", text, flags=re.I)
+    # Strip an abbreviation dot only before a currency, before splitting clauses.
+    return re.sub(rf"(\d\s*{SCALE})\.(?=\s*{CURRENCY})", r"\1 ", text, flags=re.I)
+
+
 def anchors(s):
     out = {}
     for key, pattern in PATTERNS.items():
-        target = s
-        if key == "numbers":
-            for item in ("links", "citations"):
-                target = re.sub(PATTERNS[item], " ", target, flags=re.I)
+        target = numeric_text(s) if key == "numbers" else s
         hits = re.findall(pattern, target, re.I)
         if key == "numbers":
-            hits = [re.sub(r"\s+", "", x.replace("−", "-")) for x in hits]
+            hits = [number_key(x) for x in hits]
+        elif key not in {"citations", "quotes", "links"}:
+            hits = [x.casefold() for x in hits]
         out[key] = Counter(hits)
     return out
 
 
+def number_key(value):
+    value = value.replace("−", "-").replace("°С", "°C").replace("⋅", "·")
+    return re.sub(r"\s+", "", value)
+
+
+# Compare local wording only for unchanged quantities. This is a review
+# hint; it cannot resolve pronouns, infer subjects or prove a contradiction.
+def contexts(text):
+    text = numeric_text(text)
+    result = Counter()
+    for clause in re.split(r"[;!?]|[.,](?!\d)|\s+(?:а|но|but)\s+", text, flags=re.I):
+        hits = list(re.finditer(NUM, clause, re.I))
+        for i, hit in enumerate(hits):
+            start = hits[i-1].end() if i else 0
+            end = hits[i+1].start() if i+1 < len(hits) else len(clause)
+            prefix = words(clause[start:hit.start()])
+            before = prefix if len(prefix) <= 7 else prefix[:3] + ["…"] + prefix[-4:]
+            after = words(clause[hit.end():end])[:3]
+            key = number_key(hit.group())
+            result[key, " ".join(before + ["[" + key + "]"] + after)] += 1
+    return result
+
+
+def negation_contexts(text):
+    """Track local wording, preserving multiplicity but ignoring clause order."""
+    result = Counter()
+    for clause in re.split(r"[;!?。！？]|[.,](?!\d)", text):
+        tokens = re.findall(r"没有|并非|[\u3400-\u9fff]|[^\W_\u3400-\u9fff]+",
+                            unicodedata.normalize("NFC", clause).casefold())
+        for i, token in enumerate(tokens):
+            if re.fullmatch(PATTERNS["negations"], token):
+                context = tokens[max(0, i-4):i] + [f"[{token}]"] + tokens[i+1:i+5]
+                result[" ".join(context)] += 1
+    return result
+
+
 def delta(a, b):
     left, right = anchors(a), anchors(b)
-    return {
+    if left["negations"] and left["negations"] == right["negations"]:
+        left["negation_context"] = negation_contexts(a)
+        right["negation_context"] = negation_contexts(b)
+    changes = {
         k: {
             "removed": list((left[k] - right[k]).elements()),
             "added": list((right[k] - left[k]).elements()),
@@ -105,6 +181,31 @@ def delta(a, b):
         for k in left
         if left[k] != right[k]
     }
+    if left["numbers"] & right["numbers"]:
+        old, new = contexts(a), contexts(b)
+        removed, added = old - new, new - old
+        shared = {k for k, _ in removed} & {k for k, _ in added}
+        if shared:
+            changes["number_context"] = {
+                name: [s for k, s in items.elements() if k in shared]
+                for name, items in (("removed", removed), ("added", added))
+            }
+    return changes
+
+
+def changed_blocks(a, b):
+    left, right = lines(a), lines(b)
+    matcher = SequenceMatcher(None, [s for _, s in left], [s for _, s in right])
+    for tag, i, j, k, m in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+        old, new = left[i:j], right[k:m]
+        yield {
+            "type": tag,
+            "original_lines": [n for n, _ in old],
+            "revised_lines": [n for n, _ in new],
+            "changes": delta(" ".join(s for _, s in old), " ".join(s for _, s in new)),
+        }
 
 
 def lines(text):
@@ -174,9 +275,11 @@ def evidence(draft, source, stem=None, model=None):
                 set(differences)
                 & {
                     "numbers",
+                    "number_context",
                     "location",
                     "time",
                     "negations",
+                    "negation_context",
                     "qualifiers",
                     "direction",
                 }
@@ -226,7 +329,10 @@ def main():
                 if not isinstance(previous, list) or not previous:
                     parser.error("Missing samples")
                 for sample in previous:
-                    if not isinstance(sample, dict) or set(sample) != set(result[0]):
+                    fields = set(result[0])
+                    if not isinstance(sample, dict) or set(sample) not in (
+                        fields, fields - rhythm("", []).keys()
+                    ):
                         parser.error("Invalid sample")
                     if not all(
                         type(v) in (int, float, bool) and math.isfinite(v) and v >= 0
@@ -256,6 +362,13 @@ def main():
                 typical = statistics.median(x["median_words"] for x in previous)
                 result = {
                     "reference_median": typical,
+                    "reference_per_100_sentences": {
+                        key: round(statistics.median(rates), 2)
+                        for key in ("short_sentences", "long_sentences", "questions",
+                                    "exclamations", "parentheses", "dashes", "colons")
+                        if (rates := [100 * x[key] / x["sentences"] for x in previous
+                                      if key in x and x["sentences"]])
+                    },
                     "samples": result,
                     "median_difference": [x["median_words"] - typical for x in result],
                 }
@@ -264,6 +377,7 @@ def main():
         result = {
             "changes": delta(a, b),
             "same_line_count": len(lines(a)) == len(lines(b)),
+            "changed_blocks": list(changed_blocks(a, b)),
         }
         if result["same_line_count"]:
             result["line_changes"] = [

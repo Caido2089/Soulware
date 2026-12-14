@@ -1,0 +1,140 @@
+"""Run from the skill root with python -B -X utf8 -m unittest discover -s benchmarks."""
+import importlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+assist = importlib.import_module("assist")
+
+
+# Genre, original, edit, expected review category (None for benign edits).
+CASES = [
+    ("сокращение", "Итого 3 млн. евро", "Итого 3 млн. рублей", "numbers"),
+    ("тысячи", "12 тыс. руб.", "12 тыс руб", None),
+    ("миллиарды", "2,5 млрд.USD", "2,5 млрд USD", None),
+    ("триллионы", "1 трлн. ₽", "1 трлн. €", "numbers"),
+    ("группировка", "5 000кг", "5000 кг", None),
+    ("температура", "5 °C", "5 °С", None),
+    ("шкала", "5 °C", "5 °F", "numbers"),
+    ("площадь", "5 км²", "5 м²", "numbers"),
+    ("объём", "2 см³", "2 мм³", "numbers"),
+    ("энергия", "5 mWh", "5 MWh", "numbers"),
+    ("счётчик", "5 кВт·ч", "5 кВт⋅ч", None),
+    ("chinese", "甲没有通过。乙通过。", "甲通过。乙没有通过。", "negation_context"),
+    ("мощность", "Мощность 5 мВт", "Мощность 5 МВт", "numbers"),
+    ("power", "Power 5mW", "Power 5MW", "numbers"),
+    ("частота", "Частота 3 МГц", "Частота 3 кГц", "numbers"),
+    ("время", "Срок 5 мс", "Срок 5 Мс", "numbers"),
+    ("степень", "2.5e−3 W", "2.5e+3 W", "numbers"),
+    ("степень_знак", "2.5e−3 W", "2.5e-3W", None),
+    ("пробел", "5\u202fмВт", "5мВт", None),
+    ("рубли", "Стоимость 50 руб.", "Стоимость 50 руб", None),
+    ("миллионы", "Итого 3 млн руб.", "Итого 3 млн руб", None),
+    ("валюты", "Итого 3 млн рублей", "Итого 3 млн евро", "numbers"),
+    ("перенос_не", "А не принят, Б принят.", "А принят, Б не принят.", "negation_context"),
+    ("образцы", "Образец А не прошёл проверку, образец Б прошёл.",
+     "Образец А прошёл проверку, образец Б не прошёл.", "negation_context"),
+    ("действие", "Не взять, а вернуть.", "Взять, а не вернуть.", "negation_context"),
+    ("scope", "A did not pass. B passed.", "A passed. B did not pass.", "negation_context"),
+    ("порядок", "А не принят. Б принят.", "Б принят. А не принят.", None),
+    ("перенос", "Мы не согласны.", "мы не\nсогласны!", None),
+    ("повтор", "А не принят. А не принят.", "А не принят. Б не принят.", "negation_context"),
+    ("аналитика", "150 посещений", "150 посетителей", "number_context"),
+    ("продажи", "В мае продажи выросли на 8 %, а в июне на 3 %.",
+     "В мае продажи выросли на 3 %, а в июне на 8 %.", "number_context"),
+    ("сводка", "В марте выручка отдела розничных продаж компании выросла на 9 %.",
+     "В апреле выручка отдела розничных продаж компании выросла на 9 %.", "number_context"),
+    ("опрос", "За — 20, против — 20.", "За — 20, воздержались — 20.", "number_context"),
+    ("переписка", "Вера получила 50 евро.", "Лена получила 50 евро.", "number_context"),
+    ("отчёт", "Расходы могут снизиться на 8 %.", "Расходы снизятся на 8 %.", "qualifiers"),
+    ("договор", "Возврат не предусмотрен.", "Возврат предусмотрен.", "negations"),
+    ("письмо", "Ответьте до пятницы.", "Ответьте после пятницы.", "time"),
+    ("диссертация", "Метод проверен [12].", "Метод проверен [13].", "citations"),
+    ("прямая речь", "Он сказал «Я приду».", "Он сказал «Я уйду».", "quotes"),
+    ("валюта", "Цена 30 USD", "Цена 30 EUR", "numbers"),
+    ("единица", "Груз 5 кг", "Груз 5 мг", "numbers"),
+    ("знак", "Баланс −5", "Баланс +5", "numbers"),
+    ("новости", "На севере похолодало.", "На юге похолодало.", "location"),
+    ("прогноз", "Спрос вырос.", "Спрос упал.", "direction"),
+    ("english", "Visitors: 12. Visits: 23.", "Visitors: 23. Visits: 12.", "number_context"),
+    ("вёрстка", "За май 2 000 посещений.", "За май\n2\u202f000 посещений.", None),
+    ("типографика", "Итог −5 %", "Итог -5%", None),
+    ("абзацы", "В мае 8 %. В июне 3 %.", "В июне 3 %.\nВ мае 8 %.", None),
+    ("проза", "Мы ждали. Мы ждали.", "Мы ждали.\nМы ждали.", None),
+    ("регистр", "Может быть.", "может быть.", None),
+]
+
+
+class Regression(unittest.TestCase):
+    def test_negation_candidate(self):
+        row, = assist.evidence("А принят, Б не принят.", "А не принят, Б принят.")
+        self.assertIn("negation_context", row["candidates"][0]["verify_facts"])
+
+    def test_unit_boundaries(self):
+        self.assertEqual(list(assist.anchors("5 Вт, 4 рубля, 3 рубрики, 2 Апреля")["numbers"]),
+                         ["5Вт", "4рубля", "3", "2"])
+
+    def test_scope_report(self):
+        row, = assist.changed_blocks("А не принят, Б принят.", "А принят, Б не принят.")
+        self.assertEqual(row["changes"]["negation_context"],
+                         {"removed": ["а [не] принят"], "added": ["б [не] принят"]})
+
+    def test_candidate(self):
+        row = assist.evidence("Получено 150 посещений", "Получено 150 посетителей")[0]
+        self.assertIn("number_context", row["candidates"][0]["verify_facts"])
+
+    def test_locate_insert(self):
+        blocks = list(assist.changed_blocks("А\nБ", "А\n\nДобавили 12 мест.\nБ"))
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual(blocks[0]["revised_lines"], [3])
+        self.assertEqual(blocks[0]["changes"]["numbers"]["added"], ["12"])
+
+    def test_unmarked_roles(self):
+        row, = assist.changed_blocks("Анна сменила Ольгу.", "Ольга сменила Анну.")
+        self.assertEqual(row["original_lines"], [1])
+
+    def test_source_numbers(self):
+        self.assertNotIn("numbers", assist.delta("https://a.org/23 [1]", "https://a.org/22 [2]"))
+
+    def test_rhythm(self):
+        result = assist.profile("Ты здесь?\n\nДа — я здесь. Мы рядом!")
+        self.assertEqual((result["paragraphs"], result["short_sentences"], result["dashes"]), (2, 3, 1))
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            def run(*args):
+                return json.loads(subprocess.check_output(
+                    [sys.executable, "-B", "-X", "utf8", SCRIPTS / "assist.py", *args], cwd=d))
+            a, b = Path(d)/"a", Path(d)/"b"
+            a.write_text("Маяк. Ты здесь?\n150 посещений", encoding="utf8")
+            b.write_text("Маяк. Ты здесь?\n150 посетителей", encoding="utf8")
+            self.assertIn("number_context", run("check", a, b)["changes"])
+            run("profile", a, "--save", "profile.json")
+            path = Path(d)/"profile.json"
+            raw = path.read_text(encoding="utf8")
+            self.assertNotIn("Маяк", raw)
+            self.assertIn("dashes", run("profile", b, "--base", path)["reference_per_100_sentences"])
+            legacy = json.loads(raw)
+            for k in assist.rhythm("", []):
+                legacy["samples"][0].pop(k)
+            path.write_text(json.dumps(legacy), encoding="utf8")
+            self.assertEqual(run("profile", a, "--base", path)["median_difference"], [0])
+
+
+def case_test(a, b, expected):
+    def check(self):
+        changes = assist.delta(a, b)
+        if expected:
+            self.assertIn(expected, changes)
+        else:
+            self.assertFalse(changes)
+    return check
+
+
+for genre, original, edit, category in CASES:
+    setattr(Regression, "test_" + genre.replace(" ", "_"), case_test(original, edit, category))
