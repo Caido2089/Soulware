@@ -102,31 +102,42 @@ def russian(text):
     return agreement(text, syntax=ready)
 
 
-def proofread(text):
-    from rucheck import language_tool, JAR, clause_checks
+def proofread(text, lang="ru"):
+    from rucheck import language_tool, JAR, clause_checks, LANGUAGES
     import shutil
 
-    findings = sorted(russian(text) + list(clause_checks(text)))
+    if lang not in LANGUAGES:
+        raise ValueError(f"Unsupported language: {lang}")
+    findings = sorted(russian(text) + list(clause_checks(text))) if lang == "ru" else []
     if not JAR.exists() or not shutil.which("java"):
+        if lang != "ru":
+            raise RuntimeError("LanguageTool and Java required. No checks performed.")
         print(
             "LanguageTool unavailable. Spelling and punctuation not checked.",
             file=sys.stderr,
         )
         return findings
-    return sorted(findings + list(language_tool(text)))
+    return sorted(findings + list(language_tool(text, lang)))
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["download"]:
         download()
-    elif len(sys.argv) == 3 and sys.argv[1] in ("ru", "proofread"):
-        print(
-            json.dumps(
-                (proofread if sys.argv[1] == "proofread" else russian)(
-                    Path(sys.argv[2]).read_text("utf-8-sig")
-                ),
-                ensure_ascii=False,
-            )
-        )
+    elif sys.argv[1:2] in (["ru"], ["proofread"]):
+        import argparse
+        import subprocess
+        from rucheck import LANGUAGES
+
+        parser = argparse.ArgumentParser(prog="editor.py " + sys.argv[1])
+        parser.add_argument("input", type=Path)
+        if sys.argv[1] == "proofread":
+            parser.add_argument("--lang", choices=LANGUAGES, default="ru")
+        args = parser.parse_args(sys.argv[2:])
+        try:
+            text = args.input.read_text("utf-8-sig")
+            result = russian(text) if sys.argv[1] == "ru" else proofread(text, args.lang)
+        except (OSError, RuntimeError, ValueError, ImportError, subprocess.SubprocessError) as error:
+            sys.exit(f"Check incomplete: {error}")
+        print(json.dumps(result, ensure_ascii=False))
     else:
-        sys.exit("editor.py download | ru INPUT | proofread INPUT")
+        sys.exit("editor.py download | ru INPUT | proofread INPUT [--lang CODE]")

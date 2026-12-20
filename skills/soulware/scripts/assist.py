@@ -193,6 +193,52 @@ def delta(a, b):
     return changes
 
 
+def sections(text):
+    """Index ATX sections by heading path, keeping duplicate paths visible."""
+    index = {}
+    stack = []
+    fence = None
+    for n, line in enumerate(text.splitlines(), 1):
+        marker = re.match(r"^ {0,3}(\x60{3,}|~{3,})(.*)$", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = None
+            continue
+        if marker:
+            fence = marker[1]
+            continue
+        heading = re.match(r"^ {0,3}(#{1,6})[ \t]+(.+)$", line)
+        if heading:
+            level = len(heading[1])
+            title = re.sub(r"\s+#+$", "", heading[2].strip())
+            while stack and stack[-1][0] >= level:
+                stack.pop()
+            stack.append((level, title))
+            key = tuple(title for _, title in stack)
+            index.setdefault(key, []).append((n, []))
+        elif stack and line.strip():
+            index[key][-1][1].append(line.strip())
+    return index
+
+
+def section_changes(a, b):
+    left, right = sections(a), sections(b)
+    for key in dict.fromkeys((*left, *right)):
+        old, new = left.get(key, []), right.get(key, [])
+        row = dict(path=list(key), original_headings=[n for n, _ in old],
+                   revised_headings=[n for n, _ in new])
+        if max(len(old), len(new)) > 1:
+            if old != new:
+                yield dict(row, status="ambiguous")
+            continue
+        before = "\n".join(old[0][1]) if old else ""
+        after = "\n".join(new[0][1]) if new else ""
+        if old and new and before == after:
+            continue
+        status = "added" if not old else "removed" if not new else "edited"
+        yield dict(row, status=status, changes=delta(before, after))
+
+
 def changed_blocks(a, b):
     left, right = lines(a), lines(b)
     matcher = SequenceMatcher(None, [s for _, s in left], [s for _, s in right])
@@ -378,6 +424,7 @@ def main():
             "changes": delta(a, b),
             "same_line_count": len(lines(a)) == len(lines(b)),
             "changed_blocks": list(changed_blocks(a, b)),
+            "section_changes": list(section_changes(a, b)),
         }
         if result["same_line_count"]:
             result["line_changes"] = [

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -71,6 +72,66 @@ CASES = [
 
 
 class Regression(unittest.TestCase):
+    def test_java8_overlay(self):
+        import rucheck
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            rel = Path("org/languagetool/resource/pt/entities/sample.ent")
+            source = root / rel
+            source.parent.mkdir(parents=True)
+            xml = "<!-- 😩 --><example>😩</example>"
+            source.write_bytes(xml.encode())
+            with patch.object(rucheck, "JAR", root / "lt.jar"):
+                self.assertIn("-jar", rucheck.lt_command(root / "tmp", "es"))
+                self.assertIn("-cp", rucheck.lt_command(root / "tmp", "pt-BR"))
+            self.assertEqual(source.read_text("utf8"), xml)
+            self.assertEqual((root / "tmp" / rel).read_text("utf8"), "<!--   --><example>😩</example>")
+
+    def test_long_reordered(self):
+        chapters = [f"## Регион {i}\nПлан на май.\nСумма {i} евро." for i in range(500)]
+        old = "\n".join(chapters)
+        new = "\n".join(reversed(chapters)).replace("Сумма 247 евро.", "Сумма 248 евро.")
+        row, = assist.section_changes(old, new)
+        self.assertEqual(row["path"], ["Регион 247"])
+        self.assertEqual(row["original_headings"], [742])
+        self.assertEqual(row["revised_headings"], [757])
+        self.assertIn("numbers", row["changes"])
+
+    def test_swap_between_parents(self):
+        a = "# A\n## Срок\n10 дней.\n# Б\n## Срок\n20 дней."
+        b = "# A\n## Срок\n20 дней.\n# Б\n## Срок\n10 дней."
+        a, b = (s.replace("## Срок\n", "## Срок\nУсловия поставки.\n") for s in (a, b))
+        self.assertNotIn("numbers", assist.delta(a, b))
+        rows = list(assist.section_changes(a, b))
+        self.assertEqual([r["path"] for r in rows], [["A", "Срок"], ["Б", "Срок"]])
+        self.assertTrue(all("numbers" in r["changes"] for r in rows))
+
+    def test_duplicate_sections(self):
+        row, = assist.section_changes("# X\nA\n# X\nB", "# X\nB")
+        self.assertEqual(row["status"], "ambiguous")
+
+    def test_fenced_headings(self):
+        self.assertEqual(list(assist.sections("# A\n~~~\n# X\n~~~\n## B")), [("A",), ("A", "B")])
+
+    def test_missing_section(self):
+        a, b = assist.section_changes("# Old\nNo entry.", "# New\nEntry.")
+        self.assertEqual((a["status"], b["status"]), ("removed", "added"))
+
+    def test_language_routing(self):
+        import editor
+        import rucheck
+        with patch.object(rucheck, "JAR"), patch("shutil.which", return_value="java"), \
+                patch.object(rucheck, "lt_batch", return_value=[]) as batch, \
+                patch.object(editor, "russian") as russian:
+            for code in rucheck.LANGUAGES[1:]:
+                editor.proofread("\nText", code)
+                batch.assert_called_with([(2, "Text")], code)
+            russian.assert_not_called()
+        with self.assertRaises(ValueError):
+            editor.proofread("Text", "xx")
+        with patch("shutil.which", return_value=None), self.assertRaises(RuntimeError):
+            editor.proofread("Text", "fr")
+
     def test_negation_candidate(self):
         row, = assist.evidence("А принят, Б не принят.", "А не принят, Б принят.")
         self.assertIn("negation_context", row["candidates"][0]["verify_facts"])

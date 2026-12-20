@@ -140,7 +140,33 @@ def agreement(text, *, syntax=False):
     return sorted(out)
 
 
-def lt_batch(rows):
+def lt_command(temp, lang):
+    """Some Java 8 XML parsers reject supplementary characters in comments."""
+    import os
+
+    cmd = ["java", "-Dfile.encoding=UTF-8"]
+    if lang.startswith("pt-"):
+        root = JAR.parent / "org/languagetool"
+        sources = [root / "rules/pt/grammar.xml", *(root / "resource/pt/entities").glob("*.ent")]
+        patched = False
+        for source in sources:
+            if not source.is_file():
+                continue
+            xml = source.read_text(encoding="utf8")
+            clean = re.sub(r"<!--.*?-->", lambda m: re.sub(r"[\U00010000-\U0010ffff]", " ", m[0]),
+                           xml, flags=re.S)
+            if clean != xml:
+                overlay = Path(temp) / source.relative_to(JAR.parent)
+                overlay.parent.mkdir(parents=True, exist_ok=True)
+                overlay.write_bytes(clean.encode("utf8"))
+                patched = True
+        if patched:
+            return cmd + ["-cp", os.pathsep.join((str(temp), str(JAR))),
+                          "org.languagetool.commandline.Main"]
+    return cmd + ["-jar", str(JAR)]
+
+
+def lt_batch(rows, lang="ru"):
     text = "\n\n".join(x[1] for x in rows)
     # Convert Java offsets to Python indices even with emoji.
     offsets = [0]
@@ -154,14 +180,11 @@ def lt_batch(rows):
         path.write_bytes(text.encode("utf8"))
         p = subprocess.run(
             [
-                "java",
-                "-Dfile.encoding=UTF-8",
-                "-jar",
-                str(JAR),
+                *lt_command(temp, lang),
                 "-c",
                 "utf-8",
                 "-l",
-                "ru",
+                lang,
                 "--json",
                 str(path),
             ],
@@ -203,7 +226,12 @@ def lt_batch(rows):
         ]
 
 
-def language_tool(text):
+LANGUAGES = ("ru", "en-US", "en-GB", "de-DE", "fr", "es", "it", "pt-BR", "pt-PT")
+
+
+def language_tool(text, lang="ru"):
+    if lang not in LANGUAGES:
+        raise ValueError(f"Unsupported language: {lang}")
     rows = []
     size = 0
     for i, line in enumerate(text.splitlines(), 1):
@@ -212,13 +240,13 @@ def language_tool(text):
         if len(line) > 50000:
             raise ValueError("Split lines longer than 50000 characters")
         if rows and size + len(line) > 60000:
-            yield from lt_batch(rows)
+            yield from lt_batch(rows, lang)
             rows = []
             size = 0
         rows.append((i, line))
         size += len(line) + 2
     if rows:
-        yield from lt_batch(rows)
+        yield from lt_batch(rows, lang)
 
 
 def clause_checks(text):
