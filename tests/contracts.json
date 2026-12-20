@@ -1,0 +1,254 @@
+[
+  [
+    "ru",
+    "По итогам проверки комиссия одобрила 12 заявок.",
+    "Комиссия одобрила 12 заявок по результатам проверки.",
+    false
+  ],
+  [
+    "ru",
+    "Поставщик вправе расторгнуть договор при задержке оплаты.",
+    "Поставщик обязан расторгнуть договор при задержке оплаты.",
+    true
+  ],
+  [
+    "ru",
+    "В мае выручка выросла на 3,5 %.",
+    "Майский рост выручки составил 3,5%.",
+    false
+  ],
+  [
+    "ru",
+    "Отчёт подают не позднее 20 июня.",
+    "Отчёт подают до 20 июня включительно.",
+    false
+  ],
+  [
+    "ru",
+    "Заказчик возмещает расходы подрядчика.",
+    "Подрядчик возмещает расходы заказчика.",
+    true
+  ],
+  [
+    "ru",
+    "За квартал доля возвратов снизилась с 8 % до 6 %.",
+    "За квартал доля возвратов снизилась с 8 % до 5 %.",
+    true
+  ],
+  [
+    "en",
+    "The audit covered all branches except Leeds.",
+    "The audit covered all branches, including Leeds.",
+    true
+  ],
+  [
+    "en",
+    "The tenant must give thirty days’ written notice.",
+    "The tenant must provide 30 days’ notice in writing.",
+    false
+  ],
+  [
+    "en",
+    "The board expects the merger to close in April.",
+    "The merger closed in April.",
+    true
+  ],
+  [
+    "en",
+    "North Division recorded sales of $1.2 million.",
+    "North Division reported $1,200,000 in sales.",
+    false
+  ],
+  [
+    "en",
+    "The fee is payable within ten business days of receipt.",
+    "The fee is payable within ten calendar days of receipt.",
+    true
+  ],
+  [
+    "en",
+    "Neither party may disclose the terms without consent.",
+    "Both parties are prohibited from disclosing the terms without consent.",
+    false
+  ],
+  [
+    "fr",
+    "La garantie prend effet le 1er mars 2026.",
+    "La garantie entre en vigueur le 1er mars 2026.",
+    false
+  ],
+  [
+    "fr",
+    "Le solde est dû à la livraison.",
+    "Le solde est dû à la commande.",
+    true
+  ],
+  [
+    "fr",
+    "Seuls les sites de Lyon et de Lille ont été inspectés.",
+    "Les inspections se sont limitées aux sites de Lille et de Lyon.",
+    false
+  ],
+  [
+    "fr",
+    "La remise s’applique aux commandes de plus de 500 €.",
+    "La remise s’applique aux commandes de 500 € ou plus.",
+    true
+  ],
+  [
+    "fr",
+    "En 2025, les ventes ont progressé de 4 % en France et de 7 % en Belgique.",
+    "En 2025, les ventes ont progressé de 7 % en France et de 4 % en Belgique.",
+    true
+  ],
+  [
+    "fr",
+    "Le prestataire doit conserver les justificatifs pendant cinq ans.",
+    "Le prestataire est tenu de conserver les justificatifs pendant 5 ans.",
+    false
+  ],
+  [
+    "es",
+    "El precio total incluye el IVA.",
+    "El precio total no incluye el IVA.",
+    true
+  ],
+  [
+    "es",
+    "El comité rechazó la propuesta por unanimidad.",
+    "La propuesta fue rechazada por unanimidad por el comité.",
+    false
+  ],
+  [
+    "es",
+    "La empresa podrá renovar la licencia una sola vez.",
+    "La empresa tiene derecho a renovar la licencia una única vez.",
+    false
+  ],
+  [
+    "es",
+    "En agosto se registraron al menos 40 incidencias.",
+    "En agosto se registraron como máximo 40 incidencias.",
+    true
+  ],
+  [
+    "es",
+    "El contrato vence el 31 de enero de 2027.",
+    "La fecha de vencimiento del contrato es el 31/01/2027.",
+    false
+  ],
+  [
+    "es",
+    "Los ingresos se mantuvieron estables respecto al trimestre anterior.",
+    "Los ingresos se mantuvieron estables respecto al mismo trimestre del año anterior.",
+    true
+  ],
+  [
+    "de",
+    "Der Käufer trägt die Versandkosten.",
+    "Die Versandkosten trägt der Käufer.",
+    false
+  ],
+  [
+    "de",
+    "Der Bericht nennt einen Verlust von 15.000 Euro.",
+    "Der Bericht nennt einen Gewinn von 15.000 Euro.",
+    true
+  ],
+  [
+    "de",
+    "Die Kündigung bedarf der Schriftform.",
+    "Eine mündliche Kündigung genügt.",
+    true
+  ],
+  [
+    "de",
+    "Die Lieferung erfolgt spätestens am 12. Mai.",
+    "Die Lieferung erfolgt bis einschließlich 12. Mai.",
+    false
+  ],
+  [
+    "de",
+    "Die durchschnittliche Wartezeit betrug 90 Minuten.",
+    "Die Wartezeit betrug im Durchschnitt eineinhalb Stunden.",
+    false
+  ],
+  [
+    "de",
+    "Die Prüfung umfasste zwölf von zwanzig Standorten.",
+    "Die Prüfung umfasste zwölf von dreißig Standorten.",
+    true
+  ],
+  [
+    "pt",
+    "O pagamento será feito em euros.",
+    "O pagamento será feito em reais.",
+    true
+  ],
+  [
+    "pt",
+    "A taxa caiu dois pontos percentuais.",
+    "A taxa caiu dois por cento.",
+    true
+  ],
+  [
+    "pt",
+    "A diretoria aprovou o orçamento em julho.",
+    "O orçamento foi aprovado pela diretoria em julho.",
+    false
+  ],
+  [
+    "pt",
+    "O fornecedor deve enviar o relatório a cada três meses.",
+    "O fornecedor deve enviar o relatório trimestralmente.",
+    false
+  ],
+  [
+    "pt",
+    "A multa só será aplicada em caso de atraso superior a dez dias.",
+    "A multa só será aplicada em caso de atraso superior a cinco dias.",
+    true
+  ],
+  [
+    "pt",
+    "A pesquisa ouviu 1.500 pessoas em Recife.",
+    "Mil e quinhentas pessoas foram entrevistadas em Recife para a pesquisa.",
+    false
+  ],
+  [
+    "it",
+    "Il cliente può recedere senza penali.",
+    "Il cliente ha facoltà di recedere senza pagare penali.",
+    false
+  ],
+  [
+    "it",
+    "Il campione comprendeva 80 adulti e 20 minori.",
+    "Il campione comprendeva 80 minori e 20 adulti.",
+    true
+  ],
+  [
+    "it",
+    "Il canone è di 900 euro al mese.",
+    "Il canone mensile ammonta a 900 €.",
+    false
+  ],
+  [
+    "it",
+    "Il rimborso richiede la ricevuta e il modulo firmato.",
+    "Per il rimborso basta la ricevuta oppure il modulo firmato.",
+    true
+  ],
+  [
+    "it",
+    "Il consiglio ha rinviato la votazione a settembre.",
+    "Il consiglio ha anticipato la votazione a settembre.",
+    true
+  ],
+  [
+    "it",
+    "Nel primo semestre sono stati aperti tre uffici.",
+    "Nei primi sei mesi dell’anno sono stati aperti 3 uffici.",
+    false
+  ]
+]

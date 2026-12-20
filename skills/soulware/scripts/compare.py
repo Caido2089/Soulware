@@ -5,6 +5,8 @@ import unicodedata
 from pathlib import Path
 from collections import defaultdict
 
+HAN = re.compile(r"[\u3400-\u9fff]")
+
 
 def tokens(path):
     words, lines = [], []
@@ -19,7 +21,10 @@ def tokens(path):
         )
         line = re.sub(r"([+-])\s+(?=\d)", r"\1", line)
         line = re.sub(r"(?<=\d)\s+%", "%", line)
-        for w in re.findall(r"[+-]?\d+(?:[.,]\d+)?%?(?!\w)|\w+", line):
+        line = HAN.sub(r" \g<0> ", line)
+        line = re.sub(r"([₽€$£¥])\s+(?=[+-]?\d)", r"\1", line)
+        line = re.sub(r"(?<=\d)\s+(?=[₽€$£¥](?!\d))", "", line)
+        for w in re.findall(r"[₽€$£¥]?[+-]?\d+(?:[.,]\d+)*[%₽€$£¥]?(?!\w)|\w+|[₽€$£¥]", line):
             words.append(w)
             lines.append(n)
     return words, lines
@@ -42,6 +47,7 @@ def matches(draft, source, k=7):
                 draft_lines=[la[i], la[i + n - 1]],
                 source_lines=[lb[j], lb[j + n - 1]],
                 words=n,
+                unit="tokens" if any(HAN.fullmatch(t) for t in a[i:i+n]) else "words",
                 start=" ".join(a[i : i + k]),
             )
 

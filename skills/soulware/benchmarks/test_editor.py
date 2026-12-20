@@ -15,6 +15,20 @@ assist = importlib.import_module("assist")
 
 # Genre, original, edit, expected review category (None for benign edits).
 CASES = [
+    ("имена", "Анна сменила Ольгу.", "Ольга сменила Анну.", "name_order"),
+    ("список", "Анна и Ольга пришли.", "Ольга и Анна пришли.", None),
+    ("roles_en", "Julian invited Maria.", "Maria invited Julian.", "name_order"),
+    ("fr_obligation", "Le client doit payer.", "Le client peut payer.", "obligations"),
+    ("de_obligation", "Sie müssen zahlen.", "Sie dürfen zahlen.", "obligations"),
+    ("es_obligation", "Debe pagar.", "Puede pagar.", "obligations"),
+    ("it_obligation", "Deve pagare.", "Può pagare.", "obligations"),
+    ("pt_obligation", "Deve pagar.", "Pode pagar.", "obligations"),
+    ("metric", "The mean fell.", "The median fell.", "metric"),
+    ("schedule", "Five calendar days", "Five working days", "schedule"),
+    ("count", "Cinco dias", "Dez dias", "written_counts"),
+    ("evidence", "Sales were expected to double.", "Sales doubled.", "forecast"),
+    ("causality", "A is associated with B.", "A causes B.", "causality"),
+    ("accent", "Le délai est prévu.", "Le de\u0301lai est pre\u0301vu.", None),
     ("permission", "The buyer must pay $2,000 within 30 days.", "The buyer may pay $2,000 within 30 days.", "obligations"),
     ("disclosure", "买方不得披露数据。", "买方可以披露数据。", "obligations"),
     ("delivery", "交付期为30天。", "交付期为60天。", "numbers"),
@@ -88,6 +102,20 @@ CASES = [
 
 
 class Regression(unittest.TestCase):
+    def test_triage_preserves_review(self):
+        diff = assist.delta("Total 500 €", "Total 500 euro")
+        flags = assist.triage(diff)
+        self.assertIn("numbers", flags["review"])
+        self.assertNotIn("numbers", flags["priority"])
+        self.assertEqual(set(diff), set(flags["review"] + flags["priority"]))
+        self.assertIn("numbers", assist.triage(assist.delta("500 €", "500 £"))["priority"])
+
+    def test_evidence_priority(self):
+        row, = assist.evidence("Le client peut payer.", "Le client doit payer.")
+        candidate = row["candidates"][0]
+        self.assertIn("obligations", candidate["triage"]["priority"])
+        self.assertIn("obligations", candidate["verify_facts"])
+
     def test_java8_overlay(self):
         import rucheck
         with tempfile.TemporaryDirectory() as d:

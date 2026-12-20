@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert review("В современном\u00a0мире люди читают книги.")
     assert not review("«Эксперты считают» — пример расплывчатой ссылки.")
     assert not review("She wrote, “Experts agree.”")
-    for original, changed in [("+8 %", "−8 %"), ("8.1%", "8.2%"), ("8%", "8")]:
+    for original, changed in [("+8 %", "−8 %"), ("8.1%", "8.2%"), ("8%", "8"), ("$500", "€500")]:
         prefix = "Расходы отдела изменились за месяц на "
         source.write_text(prefix + original, encoding="utf8")
         draft.write_text(prefix + changed, encoding="utf8")
@@ -78,6 +78,10 @@ with tempfile.TemporaryDirectory() as tmp:
         for path in (source, draft):
             path.write_text(phrase, encoding="utf8")
         assert run("scripts/compare.py", draft, source)["matches"]
+
+    for path in (source, draft):
+        path.write_text("图书馆本周开放了新的阅览室。", encoding="utf8")
+    assert run("scripts/compare.py", draft, source)["matches"][0]["unit"] == "tokens"
 
     import struct
     import zlib

@@ -10,6 +10,7 @@ import re
 import statistics
 import sys
 import unicodedata
+from facts import SIGNALS, written_counts, triage
 
 # NUM is searched with re.I. Keep SI prefixes case-sensitive and retain
 # the matched spelling in number_key (mW and MW differ by nine orders).
@@ -19,7 +20,7 @@ SI = (
     r"(?:[кМмГ]?Вт[·⋅]ч|(?:км|см|мм|м|km|cm|mm|m)[²³])|"
     r"(?:мк|[мнМ])с|[munMµμ]s|мг|mg|мм|mm|мл|mL|ml|°[CFС])\b"
 )
-CURRENCY = r"(?:(?:рубл(?:ь|я|ей)|руб|доллар(?:а|ов)?|евро|USD|EUR|RUB|GBP|JPY|CNY)\b|[₽€$£¥])"
+CURRENCY = r"(?:(?:рубл(?:ь|я|ей)|руб|доллар(?:а|ов)?|евро|euros?|USD|EUR|RUB|GBP|JPY|CNY)\b|[₽€$£¥])"
 PREFIX = r"(?:[₽€$£¥]|(?<!\w)(?:USD|EUR|RUB|GBP|JPY|CNY))"
 SCALE = r"(?:тыс|млн|млрд|трлн)"
 NUM = (
@@ -29,19 +30,33 @@ NUM = (
     rf"{SCALE}\b(?:\s*{CURRENCY})?|{CURRENCY}))?"
 )
 PATTERNS = {
+    **SIGNALS,
     "numbers": NUM,
     "obligations": (
         r"\b(?:обязан[аоы]?|вправе|должен|должн[аыо]|запрещено|разрешено|"
-        r"must|shall|required|permitted|prohibited)\b|不得|禁止|必须|应当|可以|无须"
+        r"must|shall|required|permitted|prohibited|mandatory|optional|forbidden|"
+        r"doit|doivent|devra|devront|peut|peuvent|autorisé[e]?s?|interdit[e]?s?|"
+        r"muss|müssen|darf|dürfen|verpflichtet|verboten|erlaubt|"
+        r"debe[n]?|deberá[n]?|puede[n]?|podrá[n]?|prohibid[oa]s?|"
+        r"deve|devono|dovrà|può|possono|vietat[oaie]|"
+        r"devem|deverá|deverão|pode|podem|proibid[oa]s?)\b|不得|禁止|必须|应当|可以|无须"
     ),
     "written_amounts": r"[零〇一二两三四五六七八九十百千万亿壹贰叁肆伍陆柒捌玖拾佰仟萬億]+(?:元|圆|圓)",
     "citations": r"\[\d+(?:[-–, ]+\d+)*\]",
     "quotes": r'«[^»]+»|“[^”]+”|"[^"]+"|„[^“]+“|「[^」]+」',
     "links": r'https?://[^\s<>"»\)]+|10\.\d{4,9}/[^\s<>"»\)]+',
-    "negations": r"\b(?:не|нет|без|нельзя|никогда|not|never|no|without|nicht|kein|pas|sans|sin|não|non)\b|没有|并非",
+    "negations": r"\b(?:не|нет|без|нельзя|никогда|not|never|no|without|nicht|kein(?:e|em|en|er|es)?|nie|ohne|pas|sans|jamais|sin|nunca|não|non|senza|nessun[oa]?|sem)\b|没有|并非",
     "qualifiers": r"\b(?:может|могут|примерно|около|предварительно|вероятно|may|might|could|about|estimate[ds]?|environ|puede|etwa|circa)\b",
     "location": r"\b(?:север(?:н\w*|[аеу]|ом)?|юг(?:[аеу]|ом)?|южн\w*|запад(?:н\w*|[аеу]|ом)?|восток(?:[аеу]|ом)?|восточн\w*|north(?:ern)?|south(?:ern)?|east(?:ern)?|west(?:ern)?)\b",
-    "time": r"\b(?:до|после|раньше|позже|вчера|завтра|сегодня|before|after|yesterday|tomorrow|today)\b",
+    "time": (
+        r"\b(?:до|после|раньше|позже|вчера|завтра|сегодня|before|after|yesterday|tomorrow|today|"
+        r"avant|après|hier|demain|antes|después|depois|amanhã|vor|nach|gestern|morgen|prima|dopo|domani|"
+        r"понедельник[ау]?|вторник[ау]?|сред[ауые]|четверг[ау]?|пятниц[ауые]|суббот[ауые]|воскресень[еяю]|"
+        r"(?:mon|tues|wednes|thurs|fri|satur|sun)days?|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|"
+        r"montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|lunes|martes|miércoles|jueves|viernes|"
+        r"sábado|domingo|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|"
+        r"(?:segunda|terça|quarta|quinta|sexta)-feira)\b"
+    ),
     "direction": r"\b(?:рост|вырос\w*|сниз\w*|упал\w*|увелич\w*|сократ\w*|rose|fell|increas\w*|decreas\w*)\b",
 }
 LANG = dict(
@@ -173,6 +188,29 @@ def party_order(text):
     return pairs
 
 
+def reversed_names(a, b):
+    """Only flag reversed capitalized pairs with the same intervening action."""
+    def pairs(text):
+        found = {}
+        for clause in re.split(r"[.!?;\n]", text):
+            tokens = re.findall(r"[^\W\d_]+", clause)
+            caps = [i for i, t in enumerate(tokens) if len(t) >= 3 and t.istitle()]
+            for i, j in zip(caps, caps[1:]):
+                if 2 <= j - i <= 7:
+                    def stem(t):
+                        return re.sub(r"(?<=[а-яё])(?:ой|ом|ей|ем|[ауыиеяю])$", "", t.casefold())
+                    x, y = stem(tokens[i]), stem(tokens[j])
+                    verb = " ".join(tokens[i+1:j]).casefold()
+                    if x != y and not set(verb.split()) <= set("et de da di and und и с e y or ou oder или".split()):
+                        found[x, verb, y] = " ".join(tokens[i:j+1])
+        return found
+
+    left, right = pairs(a), pairs(b)
+    return [(left[x, verb, y], right[y, verb, x])
+            for x, verb, y in left if (x, verb, y) not in right
+            and (y, verb, x) in right and (y, verb, x) not in left]
+
+
 # Compare local wording only for unchanged quantities. This is a review
 # hint; it cannot resolve pronouns, infer subjects or prove a contradiction.
 def contexts(text):
@@ -205,7 +243,13 @@ def negation_contexts(text):
 
 
 def delta(a, b):
+    a, b = unicodedata.normalize("NFC", a), unicodedata.normalize("NFC", b)
+    if a == b:
+        return {}
     left, right = anchors(a), anchors(b)
+    counts_a, counts_b = written_counts(a), written_counts(b)
+    if counts_a - counts_b and counts_b - counts_a:
+        left["written_counts"], right["written_counts"] = counts_a, counts_b
     if PARTY.search(a) or PARTY.search(b):
         left["party_order"] = party_order(a)
         right["party_order"] = party_order(b)
@@ -220,6 +264,8 @@ def delta(a, b):
         for k in left
         if left[k] != right[k]
     }
+    if "party_order" not in changes and (swaps := reversed_names(a, b)):
+        changes["name_order"] = {"removed": [x for x, _ in swaps], "added": [y for _, y in swaps]}
     if left["numbers"] & right["numbers"]:
         old, new = contexts(a), contexts(b)
         removed, added = old - new, new - old
@@ -358,19 +404,21 @@ def evidence(draft, source, stem=None, model=None):
             differences = delta(b[j][1], text)
             critical = sorted(
                 set(differences)
-                & {
+                & (set(SIGNALS) | {
+                    "written_counts",
                     "numbers",
                     "number_context",
                     "obligations",
                     "written_amounts",
                     "party_order",
+                    "name_order",
                     "location",
                     "time",
                     "negations",
                     "negation_context",
                     "qualifiers",
                     "direction",
-                }
+                })
             )
             candidates.append(
                 {
@@ -378,6 +426,7 @@ def evidence(draft, source, stem=None, model=None):
                     "similarity": round(score, 4),
                     "review": differences,
                     "verify_facts": critical,
+                    "triage": triage(differences),
                     "status": "check_differences" if critical else "candidate_only",
                 }
             )
@@ -468,6 +517,10 @@ def main():
             "changed_blocks": list(changed_blocks(a, b)),
             "section_changes": list(section_changes(a, b)),
         }
+        result["triage"] = triage(result["changes"])
+        for item in result["changed_blocks"] + result["section_changes"]:
+            if "changes" in item:
+                item["triage"] = triage(item["changes"])
         if result["same_line_count"]:
             result["line_changes"] = [
                 {"original_line": i, "revised_line": j, "changes": changes}

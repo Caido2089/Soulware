@@ -59,7 +59,7 @@ if args.run is not None:
         p.error("Environment missing. Use --install to enable it.")
     sys.exit(
         subprocess.call(
-            [str(exe), "-I", "-X", "utf8", str(here / "assist.py"), *args.run]
+            [str(exe), "-E", "-s", "-B", "-X", "utf8", str(here / "assist.py"), *args.run]
         )
     )
 print(exe if exe.exists() else f"Not installed. Requirements: {req}")

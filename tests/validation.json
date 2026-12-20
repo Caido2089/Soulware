@@ -1,0 +1,254 @@
+[
+  [
+    "ru",
+    "Совещание начнётся в 10:30 в малом зале.",
+    "В малом зале в 10:30 начнётся совещание.",
+    false
+  ],
+  [
+    "ru",
+    "Отдел кадров уже получил обе заявки.",
+    "Обе заявки уже поступили в отдел кадров.",
+    false
+  ],
+  [
+    "ru",
+    "Перед отправкой проверьте адрес получателя.",
+    "Проверьте адрес получателя до отправки.",
+    false
+  ],
+  [
+    "ru",
+    "На складе осталось 16 коробок бумаги.",
+    "На складе осталось 19 коробок бумаги.",
+    true
+  ],
+  [
+    "ru",
+    "Договор подписал директор филиала.",
+    "Договор подписал заместитель директора филиала.",
+    true
+  ],
+  [
+    "ru",
+    "Пропуск не нужен для входа в столовую.",
+    "Для входа в столовую нужен пропуск.",
+    true
+  ],
+  [
+    "en",
+    "The team closed 14 tickets in May.",
+    "In May, the team resolved 14 tickets.",
+    false
+  ],
+  [
+    "en",
+    "Please leave the spare keys at reception.",
+    "Please drop off the spare keys at the front desk.",
+    false
+  ],
+  [
+    "en",
+    "Only supervisors can approve refunds.",
+    "Refund approval is restricted to supervisors.",
+    false
+  ],
+  [
+    "en",
+    "The trial lasts for six weeks.",
+    "The trial lasts for six months.",
+    true
+  ],
+  [
+    "en",
+    "We shipped the samples before the audit.",
+    "We shipped the samples after the audit.",
+    true
+  ],
+  [
+    "en",
+    "The client requested a printed copy.",
+    "The client asked for a digital copy.",
+    true
+  ],
+  [
+    "de",
+    "Der Workshop dauert 90 Minuten.",
+    "Für den Workshop sind anderthalb Stunden angesetzt.",
+    false
+  ],
+  [
+    "de",
+    "Bitte melden Sie Schäden sofort der Hausverwaltung.",
+    "Informieren Sie die Hausverwaltung bitte umgehend über Schäden.",
+    false
+  ],
+  [
+    "de",
+    "Die Buchhaltung hat die Rechnung gestern bezahlt.",
+    "Gestern wurde die Rechnung von der Buchhaltung beglichen.",
+    false
+  ],
+  [
+    "de",
+    "Die Wartung beginnt um 17 Uhr.",
+    "Die Wartung beginnt um 7 Uhr.",
+    true
+  ],
+  [
+    "de",
+    "Der Aufzug ist wieder in Betrieb.",
+    "Der Aufzug ist weiterhin außer Betrieb.",
+    true
+  ],
+  [
+    "de",
+    "Wir liefern nur innerhalb Deutschlands.",
+    "Wir liefern auch ins Ausland.",
+    true
+  ],
+  [
+    "it",
+    "La sala può ospitare fino a 24 persone.",
+    "La capienza massima della sala è di 24 persone.",
+    false
+  ],
+  [
+    "it",
+    "Il fornitore ha confermato la consegna.",
+    "La consegna è stata confermata dal fornitore.",
+    false
+  ],
+  [
+    "it",
+    "Prima di uscire, spegnete le luci.",
+    "Spegnete le luci prima di andare via.",
+    false
+  ],
+  [
+    "it",
+    "Il preventivo è valido per 30 giorni.",
+    "Il preventivo ha una validità di 20 giorni.",
+    true
+  ],
+  [
+    "it",
+    "Le spese di viaggio sono a carico del cliente.",
+    "Le spese di viaggio sono a carico del fornitore.",
+    true
+  ],
+  [
+    "it",
+    "La formazione è facoltativa per i nuovi assunti.",
+    "Per i nuovi assunti la formazione è obbligatoria.",
+    true
+  ],
+  [
+    "pt",
+    "A equipe revisou 12 contratos nesta semana.",
+    "Nesta semana, 12 contratos foram revisados pela equipe.",
+    false
+  ],
+  [
+    "pt",
+    "Guarde os recibos até o fim do mês.",
+    "Conserve os recibos até o final do mês.",
+    false
+  ],
+  [
+    "pt",
+    "A diretoria ainda não aprovou o orçamento.",
+    "O orçamento ainda aguarda a aprovação da diretoria.",
+    false
+  ],
+  [
+    "pt",
+    "O desconto vale para compras acima de R$ 500.",
+    "O desconto vale para compras acima de R$ 800.",
+    true
+  ],
+  [
+    "pt",
+    "A reunião foi adiada para terça-feira.",
+    "A reunião foi adiada para quinta-feira.",
+    true
+  ],
+  [
+    "pt",
+    "O preço inclui a instalação.",
+    "A instalação é cobrada à parte.",
+    true
+  ],
+  [
+    "es",
+    "El plazo de entrega es de 48 horas.",
+    "El pedido se entrega en un plazo de 48 horas.",
+    false
+  ],
+  [
+    "es",
+    "El equipo de ventas preparó el informe.",
+    "El informe lo preparó el equipo de ventas.",
+    false
+  ],
+  [
+    "es",
+    "Por favor, envía la factura por correo electrónico.",
+    "Te pido que envíes la factura por email.",
+    false
+  ],
+  [
+    "es",
+    "La cuota anual subió un 4 %.",
+    "La cuota anual bajó un 4 %.",
+    true
+  ],
+  [
+    "es",
+    "La visita se realizará en la sede central.",
+    "La visita tendrá lugar en la sucursal norte.",
+    true
+  ],
+  [
+    "es",
+    "Aceptamos devoluciones sin el embalaje original.",
+    "Solo aceptamos devoluciones con el embalaje original.",
+    true
+  ],
+  [
+    "fr",
+    "Nous avons reçu 32 candidatures en juin.",
+    "En juin, 32 candidatures nous sont parvenues.",
+    false
+  ],
+  [
+    "fr",
+    "Merci de fermer la porte en partant.",
+    "Veuillez fermer la porte à votre départ.",
+    false
+  ],
+  [
+    "fr",
+    "Le service juridique examine le dossier.",
+    "Le dossier est en cours d’examen par le service juridique.",
+    false
+  ],
+  [
+    "fr",
+    "Le tarif est de 45 euros par personne.",
+    "Le tarif est de 45 euros par groupe.",
+    true
+  ],
+  [
+    "fr",
+    "Les badges sont disponibles dès lundi.",
+    "Les badges seront disponibles à partir de mercredi.",
+    true
+  ],
+  [
+    "fr",
+    "La direction a rejeté la proposition.",
+    "La direction a accepté la proposition.",
+    true
+  ]
+]

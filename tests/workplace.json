@@ -1,0 +1,338 @@
+[
+  [
+    "ru",
+    "Приём заявок завершится 14 мая в 18:00 по Москве.",
+    "Заявки принимаются до 18:00 14 мая по московскому времени.",
+    false
+  ],
+  [
+    "ru",
+    "Из 80 опрошенных лишь девять ездят на работу на велосипеде.",
+    "Только девять из 80 участников опроса добираются до работы на велосипеде.",
+    false
+  ],
+  [
+    "ru",
+    "Для работы датчика нужны две батарейки AAA, которые продаются отдельно.",
+    "Датчик работает от двух батареек AAA. Их нужно купить отдельно.",
+    false
+  ],
+  [
+    "ru",
+    "Буду признательна, если вы пришлёте копию договора до пятницы.",
+    "Пришлите, пожалуйста, копию договора до пятницы.",
+    false
+  ],
+  [
+    "ru",
+    "В субботу читальный зал открыт только для сотрудников.",
+    "В субботу в читальный зал в первую очередь пускают сотрудников.",
+    true
+  ],
+  [
+    "ru",
+    "После курса у половины участников снизилась частота приступов.",
+    "После курса у половины участников снизилась тяжесть приступов.",
+    true
+  ],
+  [
+    "ru",
+    "Гарантия на корпус действует два года со дня покупки.",
+    "На корпус даётся двухлетняя гарантия со дня установки.",
+    true
+  ],
+  [
+    "ru",
+    "Марина готова обсудить перенос встречи на четверг.",
+    "Марина согласилась перенести встречу на четверг.",
+    true
+  ],
+  [
+    "en",
+    "The east gate will remain closed until the inspection ends.",
+    "The east gate will stay shut until the inspection is over.",
+    false
+  ],
+  [
+    "en",
+    "One in four respondents had worked abroad before joining the firm.",
+    "A quarter of respondents had worked abroad before they joined the company.",
+    false
+  ],
+  [
+    "en",
+    "The tray holds up to six mugs with the divider removed.",
+    "Remove the divider and the tray can hold as many as six mugs.",
+    false
+  ],
+  [
+    "en",
+    "Could you copy Lin on your reply to the supplier?",
+    "Please cc Lin when you reply to the supplier.",
+    false
+  ],
+  [
+    "en",
+    "Visitors may park behind the clinic after 6 pm on weekdays.",
+    "Visitors may park behind the clinic after 6 pm every day.",
+    true
+  ],
+  [
+    "en",
+    "The study linked longer breaks to fewer errors among trainees.",
+    "The study found that longer breaks led to fewer errors among trainees.",
+    true
+  ],
+  [
+    "en",
+    "The desk is 70 cm deep including the cable tray.",
+    "The desk measures 70 cm deep without the cable tray.",
+    true
+  ],
+  [
+    "en",
+    "We will issue the refund within five days of receiving the return.",
+    "You will receive the refund within five days of our receipt of the return.",
+    true
+  ],
+  [
+    "de",
+    "Während der Bauarbeiten fahren die Busse an Steig 3 ab.",
+    "Die Busse starten während der Bauarbeiten an Steig 3.",
+    false
+  ],
+  [
+    "de",
+    "Bei knapp einem Drittel der Proben fehlte die Herkunftsangabe.",
+    "Für knapp ein Drittel der Proben war keine Herkunft angegeben.",
+    false
+  ],
+  [
+    "de",
+    "Der Bezug lässt sich bei 30 Grad in der Maschine waschen.",
+    "Sie können den Bezug bei 30 Grad in der Waschmaschine waschen.",
+    false
+  ],
+  [
+    "de",
+    "Anbei erhalten Sie die überarbeitete Fassung des Angebots.",
+    "Im Anhang finden Sie das überarbeitete Angebot.",
+    false
+  ],
+  [
+    "de",
+    "Kinder unter zwölf Jahren brauchen eine Begleitperson.",
+    "Kinder bis einschließlich zwölf Jahre müssen begleitet werden.",
+    true
+  ],
+  [
+    "de",
+    "Die Wartezeit sank im Median um acht Minuten.",
+    "Die durchschnittliche Wartezeit verkürzte sich um acht Minuten.",
+    true
+  ],
+  [
+    "de",
+    "Für den Betrieb im Freien empfehlen wir eine Schutzhülle.",
+    "Für den Einsatz im Freien ist eine Schutzhülle erforderlich.",
+    true
+  ],
+  [
+    "de",
+    "Bitte schicken Sie die Rechnung an unsere Niederlassung in Bonn.",
+    "Bitte senden Sie die Rechnung an unseren Hauptsitz in Bonn.",
+    true
+  ],
+  [
+    "it",
+    "Per tutta la settimana la biblioteca chiuderà alle 17.",
+    "Questa settimana la chiusura della biblioteca è prevista ogni giorno alle 17.",
+    false
+  ],
+  [
+    "it",
+    "Su 120 pazienti, 18 hanno interrotto lo studio prima del termine.",
+    "Diciotto dei 120 pazienti si sono ritirati dallo studio prima della conclusione.",
+    false
+  ],
+  [
+    "it",
+    "La confezione comprende un cavo lungo due metri.",
+    "Nella confezione è incluso un cavo da due metri.",
+    false
+  ],
+  [
+    "it",
+    "Le chiedo di confermare la ricezione del bonifico.",
+    "Può confermarmi di aver ricevuto il bonifico?",
+    false
+  ],
+  [
+    "it",
+    "Il biglietto vale per 90 minuti dalla convalida.",
+    "Il biglietto è valido per 90 minuti dall’acquisto.",
+    true
+  ],
+  [
+    "it",
+    "Il consumo è calato del 12% rispetto al trimestre precedente.",
+    "Il consumo è diminuito del 12% rispetto allo stesso trimestre dell’anno scorso.",
+    true
+  ],
+  [
+    "it",
+    "Il prezzo comprende il montaggio ma non la consegna.",
+    "Il prezzo include la consegna ma esclude il montaggio.",
+    true
+  ],
+  [
+    "it",
+    "Ho chiesto a Luca di verificare i dati prima della riunione.",
+    "Luca ha verificato i dati prima della riunione, come gli avevo chiesto.",
+    true
+  ],
+  [
+    "pt",
+    "A entrada será gratuita no primeiro domingo de cada mês.",
+    "No primeiro domingo de cada mês, a entrada será grátis.",
+    false
+  ],
+  [
+    "pt",
+    "A equipe analisou amostras de água coletadas em seis rios.",
+    "A equipe analisou amostras de água recolhidas em seis rios.",
+    false
+  ],
+  [
+    "pt",
+    "O aparelho pesa 850 g sem a bateria.",
+    "Sem a bateria, o peso do aparelho é de 850 g.",
+    false
+  ],
+  [
+    "pt",
+    "Por favor, avise a equipe assim que o pedido chegar.",
+    "Quando o pedido chegar, informe a equipe de imediato, por favor.",
+    false
+  ],
+  [
+    "pt",
+    "A reserva pode ser cancelada sem custo até 48 horas antes da chegada.",
+    "A reserva pode ser cancelada sem custo nas 48 horas que antecedem a chegada.",
+    true
+  ],
+  [
+    "pt",
+    "A maioria das escolas participantes fica em áreas rurais.",
+    "A maioria dos alunos das escolas participantes mora em áreas rurais.",
+    true
+  ],
+  [
+    "pt",
+    "A bateria dura até dez horas em modo econômico.",
+    "A bateria dura pelo menos dez horas no modo econômico.",
+    true
+  ],
+  [
+    "pt",
+    "Podemos enviar uma estimativa de custos na segunda-feira.",
+    "Na segunda-feira podemos enviar o orçamento definitivo.",
+    true
+  ],
+  [
+    "es",
+    "El museo abrirá una hora más tarde el próximo martes.",
+    "El próximo martes el museo retrasará una hora su apertura.",
+    false
+  ],
+  [
+    "es",
+    "El equipo midió la temperatura cada quince minutos durante dos días.",
+    "Durante dos días, el equipo tomó mediciones de temperatura a intervalos de quince minutos.",
+    false
+  ],
+  [
+    "es",
+    "La tapa se vende por separado y es compatible con ambos modelos.",
+    "La tapa sirve para los dos modelos y se compra aparte.",
+    false
+  ],
+  [
+    "es",
+    "Te agradecería que revisaras las cifras antes de enviar el informe.",
+    "Por favor, revisa las cifras antes de enviar el informe.",
+    false
+  ],
+  [
+    "es",
+    "Los abonos mensuales se pueden renovar a partir del día 20.",
+    "Los abonos mensuales se pueden renovar hasta el día 20.",
+    true
+  ],
+  [
+    "es",
+    "El 35 % de quienes respondieron tenía menos de 30 años.",
+    "El 35 % de las personas invitadas a participar tenía menos de 30 años.",
+    true
+  ],
+  [
+    "es",
+    "Cada estante soporta una carga máxima de 15 kg.",
+    "La estantería completa admite una carga máxima de 15 kg.",
+    true
+  ],
+  [
+    "es",
+    "Nos falta la firma de la directora para tramitar el pago.",
+    "Ya contamos con la firma de la directora para tramitar el pago.",
+    true
+  ],
+  [
+    "fr",
+    "Le guichet ferme à midi les jours fériés.",
+    "Les jours fériés, le guichet ferme à 12 h.",
+    false
+  ],
+  [
+    "fr",
+    "Deux des neuf sites étudiés se trouvent en zone inondable.",
+    "Parmi les neuf sites étudiés, deux sont situés en zone inondable.",
+    false
+  ],
+  [
+    "fr",
+    "La lampe est livrée avec une ampoule de rechange.",
+    "Une ampoule de rechange est fournie avec la lampe.",
+    false
+  ],
+  [
+    "fr",
+    "Merci de me transmettre le devis dès que vous l’aurez reçu.",
+    "Pourriez-vous me faire suivre le devis dès réception ?",
+    false
+  ],
+  [
+    "fr",
+    "Les demandes déposées après le 3 juin seront examinées en septembre.",
+    "Les demandes déposées à compter du 3 juin seront examinées en septembre.",
+    true
+  ],
+  [
+    "fr",
+    "Le taux de participation est passé de 40 % à 45 %.",
+    "Le taux de participation a augmenté de 5 % pour atteindre 45 %.",
+    true
+  ],
+  [
+    "fr",
+    "Ce tarif comprend l’entretien annuel pendant trois ans.",
+    "Ce tarif comprend un entretien tous les trois ans.",
+    true
+  ],
+  [
+    "fr",
+    "Nous attendons votre accord avant de lancer la production.",
+    "Nous attendons votre accord avant d’expédier la commande.",
+    true
+  ]
+]
