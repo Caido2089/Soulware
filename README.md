@@ -126,3 +126,10 @@ PY scripts/assist.py profile draft.txt --base style.json
 Скрипты не запускают службы при установке навыка. Инструкции для обычных чатов остаются текстовыми. Чтобы проверить комплект из корня проекта, выполни `python -X utf8 tests/check.py`. Тесты не загружают модели и не вызывают внешние API.
 
 Исходные модули и сопроводительные материалы взяты из [Watermarks Remover](https://github.com/guillaumemeyer/watermarks-remover/tree/43f0c346102901656e83c06464a71931b5812687/service/scripts), © 2026 Guillaume Meyer and contributors. [Лицензия MIT для этого компонента](LICENSE-watermarks.txt).
+
+## Лицензия
+
+Авторские материалы и код Soulware распространяются по [PolyForm Noncommercial 1.0.0](LICENSE).
+Их можно использовать, изменять и распространять в некоммерческих целях с соблюдением условий лицензии.
+Для коммерческого использования за пределами этих условий нужно отдельное разрешение правообладателя.
+Компоненты Watermarks Remover сохраняют [лицензию MIT](LICENSE-watermarks.txt).
