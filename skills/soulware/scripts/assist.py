@@ -19,15 +19,22 @@ SI = (
     r"(?:[кМмГ]?Вт[·⋅]ч|(?:км|см|мм|м|km|cm|mm|m)[²³])|"
     r"(?:мк|[мнМ])с|[munMµμ]s|мг|mg|мм|mm|мл|mL|ml|°[CFС])\b"
 )
-CURRENCY = r"(?:(?:рубл(?:ь|я|ей)|руб|доллар(?:а|ов)?|евро|USD|EUR|RUB)\b|₽|€|\$)"
+CURRENCY = r"(?:(?:рубл(?:ь|я|ей)|руб|доллар(?:а|ов)?|евро|USD|EUR|RUB|GBP|JPY|CNY)\b|[₽€$£¥])"
+PREFIX = r"(?:[₽€$£¥]|(?<!\w)(?:USD|EUR|RUB|GBP|JPY|CNY))"
 SCALE = r"(?:тыс|млн|млрд|трлн)"
 NUM = (
+    rf"(?:(?:<=|>=|!=|[<>≤≥≠≈])[^\S\r\n]*)?(?:[+−-]?{PREFIX}[^\S\r\n]*)?"
     r"[+−-]?\d+(?:[ \u00a0\u202f]\d{3}(?!\d))*(?:[.,]\d+)*(?:[eE][+−-]?\d+)?"
     rf"(?:\s*(?:%|‰|(?:кг|км|kg|km)\b|{SI}|"
     rf"{SCALE}\b(?:\s*{CURRENCY})?|{CURRENCY}))?"
 )
 PATTERNS = {
     "numbers": NUM,
+    "obligations": (
+        r"\b(?:обязан[аоы]?|вправе|должен|должн[аыо]|запрещено|разрешено|"
+        r"must|shall|required|permitted|prohibited)\b|不得|禁止|必须|应当|可以|无须"
+    ),
+    "written_amounts": r"[零〇一二两三四五六七八九十百千万亿壹贰叁肆伍陆柒捌玖拾佰仟萬億]+(?:元|圆|圓)",
     "citations": r"\[\d+(?:[-–, ]+\d+)*\]",
     "quotes": r'«[^»]+»|“[^”]+”|"[^"]+"|„[^“]+“|「[^」]+」',
     "links": r'https?://[^\s<>"»\)]+|10\.\d{4,9}/[^\s<>"»\)]+',
@@ -119,10 +126,18 @@ def numeric_text(text):
     return re.sub(rf"(\d\s*{SCALE})\.(?=\s*{CURRENCY})", r"\1 ", text, flags=re.I)
 
 
+def expand_negatives(text):
+    text = re.sub(r"\b(?:cannot|can['’]t)\b", "can not", text, flags=re.I)
+    text = re.sub(r"\bwon['’]t\b", "will not", text, flags=re.I)
+    return re.sub(r"(?<=[a-z])n['’]t\b", " not", text, flags=re.I)
+
+
 def anchors(s):
     out = {}
     for key, pattern in PATTERNS.items():
         target = numeric_text(s) if key == "numbers" else s
+        if key == "negations":
+            target = expand_negatives(s)
         hits = re.findall(pattern, target, re.I)
         if key == "numbers":
             hits = [number_key(x) for x in hits]
@@ -134,7 +149,28 @@ def anchors(s):
 
 def number_key(value):
     value = value.replace("−", "-").replace("°С", "°C").replace("⋅", "·")
-    return re.sub(r"\s+", "", value)
+    value = value.replace(">=", "≥").replace("<=", "≤").replace("!=", "≠")
+    value = re.sub(r"\s+", "", value)
+    if re.fullmatch(r"[+−-]?(?:\$|USD)[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?", value, re.I):
+        value = value.replace(",", "")
+    return value
+
+
+PARTY = re.compile(
+    r"\b(?:buyer|seller|supplier|customer|client|contractor|tenant|landlord|"
+    r"покупател[ьяю]|продавец|продавц[ау]|поставщик[ау]?|заказчик[ау]?|"
+    r"исполнител[ьяю]|подрядчик[ау]?)\b|买方|卖方|甲方|乙方", re.I
+)
+
+
+def party_order(text):
+    """Word order is a review cue, not a grammatical assignment of roles."""
+    pairs = Counter()
+    for clause in re.split(r"[.!?;。！？；\n]", text):
+        parties = PARTY.findall(clause.casefold())
+        if len(set(parties)) > 1:
+            pairs[" → ".join(parties)] += 1
+    return pairs
 
 
 # Compare local wording only for unchanged quantities. This is a review
@@ -158,7 +194,7 @@ def contexts(text):
 def negation_contexts(text):
     """Track local wording, preserving multiplicity but ignoring clause order."""
     result = Counter()
-    for clause in re.split(r"[;!?。！？]|[.,](?!\d)", text):
+    for clause in re.split(r"[;!?。！？]|[.,](?!\d)", expand_negatives(text)):
         tokens = re.findall(r"没有|并非|[\u3400-\u9fff]|[^\W_\u3400-\u9fff]+",
                             unicodedata.normalize("NFC", clause).casefold())
         for i, token in enumerate(tokens):
@@ -170,6 +206,9 @@ def negation_contexts(text):
 
 def delta(a, b):
     left, right = anchors(a), anchors(b)
+    if PARTY.search(a) or PARTY.search(b):
+        left["party_order"] = party_order(a)
+        right["party_order"] = party_order(b)
     if left["negations"] and left["negations"] == right["negations"]:
         left["negation_context"] = negation_contexts(a)
         right["negation_context"] = negation_contexts(b)
@@ -322,6 +361,9 @@ def evidence(draft, source, stem=None, model=None):
                 & {
                     "numbers",
                     "number_context",
+                    "obligations",
+                    "written_amounts",
+                    "party_order",
                     "location",
                     "time",
                     "negations",

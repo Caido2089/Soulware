@@ -199,6 +199,16 @@ with tempfile.TemporaryDirectory() as tmp:
     a.write_text("„Studien zeigen“", encoding="utf8")
     assert not run("scripts/review.py", a)
 print("Author samples, evidence, revision and multilingual checks passed.")
+with tempfile.TemporaryDirectory() as temp:
+    destination = Path(temp) / "trial skills"
+    setup = [sys.executable, "-B", "-X", "utf8", root / "install.py", "--skills-dir", destination]
+    subprocess.run(setup, check=True, capture_output=True)
+    subprocess.run([*setup, "--check"], check=True, capture_output=True)
+    entry_copy = destination / "soulware" / "SKILL.md"
+    entry_copy.write_text("local edits", encoding="utf8")
+    assert subprocess.run(setup, capture_output=True).returncode != 0
+    assert entry_copy.read_text("utf8") == "local edits"
+print("Offline installation, verification and preservation of local edits passed.")
 subprocess.run(
     [sys.executable, "-B", "-X", "utf8", "-m", "unittest", "discover", "-s", "benchmarks"],
     cwd=skill, check=True,

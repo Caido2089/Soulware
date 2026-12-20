@@ -15,6 +15,22 @@ assist = importlib.import_module("assist")
 
 # Genre, original, edit, expected review category (None for benign edits).
 CASES = [
+    ("permission", "The buyer must pay $2,000 within 30 days.", "The buyer may pay $2,000 within 30 days.", "obligations"),
+    ("disclosure", "买方不得披露数据。", "买方可以披露数据。", "obligations"),
+    ("delivery", "交付期为30天。", "交付期为60天。", "numbers"),
+    ("deposit", "订金为人民币五万元。", "订金为人民币八万元。", "written_amounts"),
+    ("fee", "The fee is $2,000.", "The fee is $2000.", None),
+    ("пени", "Пени составляют 5 % в месяц.", "Пени составляют 5 % в год.", "number_context"),
+    ("аванс", "Поставщик обязан вернуть аванс.", "Поставщик вправе вернуть аванс.", "obligations"),
+    ("business", "The buyer must pay within 30 days.", "The buyer must pay within 30 business days.", "number_context"),
+    ("parties", "Buyer pays Seller.", "Seller pays Buyer.", "party_order"),
+    ("prefix", "Budget: $500", "Budget: €500", "numbers"),
+    ("threshold", "x ≥ 10", "x > 10", "numbers"),
+    ("inclusive", "x >= 10", "x ≥ 10", None),
+    ("contraction", "They can’t enter", "They can enter", "negations"),
+    ("apostrophe", "They can't enter", "They can’t enter", None),
+    ("shift", "A doesn't pay. B pays.", "A pays. B doesn't pay.", "negation_context"),
+    ("paragraphs", "Buyer pays Seller. Tenant pays Landlord.", "Tenant pays Landlord. Buyer pays Seller.", None),
     ("сокращение", "Итого 3 млн. евро", "Итого 3 млн. рублей", "numbers"),
     ("тысячи", "12 тыс. руб.", "12 тыс руб", None),
     ("миллиарды", "2,5 млрд.USD", "2,5 млрд USD", None),

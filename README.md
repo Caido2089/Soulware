@@ -1,5 +1,30 @@
 # Soulware
 
+[![Windows and Linux checks](https://github.com/Caido2089/Soulware/actions/workflows/check.yml/badge.svg)](https://github.com/Caido2089/Soulware/actions)
+
+Редакторский навык для работы с текстом. Помогает сохранить голос автора и заметить, где при правке изменились факты, сроки или обязательства.
+
+[Попробовать в чате](prompts/Soulware-RU.txt) · [Скачать проект](https://github.com/Caido2089/Soulware/archive/refs/heads/main.zip) · [Результаты испытаний](BENCHMARKS.md)
+
+| Исходник | После правки | Что проверить |
+| --- | --- | --- |
+| Поставщик обязан вернуть аванс. | Поставщик вправе вернуть аванс. | Сохранилась ли обязанность вернуть деньги? |
+| Бюджет €500 | Бюджет $500 | Изменилась валюта. |
+| x ≥ 10 | x > 10 | Граница 10 исключена. |
+
+## Установка в Codex
+
+Распакуй архив проекта. В папке с `install.py` выполни команды с Python 3.12. В Windows вместо `python` можно использовать `py -3.12`.
+
+```sh
+python install.py
+python install.py --check
+```
+
+Первая команда проверяет копию навыка и устанавливает её в `~/.codex/skills/soulware`. Вторая сверяет файлы с распакованным проектом и запускает тесты комплекта. Обе работают без сети. Если файлы отличаются, установщик остановится и сохранит текущую версию. Для проверки в отдельной папке укажи `--skills-dir ./trial`. Открой новый диалог и напиши `$soulware Сравни эти две версии и покажи, где изменились условия`.
+
+Для вычитки с LanguageTool и поиска с MiniLM нужны дополнительные компоненты. Их установка описана ниже.
+
 Use Soulware in any chat with the [English prompt](prompts/Soulware-EN.txt) or the [Russian prompt](prompts/Soulware-RU.txt). Paste the instructions, then send your draft. For local checks, install the [full agent skill](skills/soulware).
 
 ## В обычном чате
@@ -54,11 +79,14 @@ PY scripts/editor.py download
 PY scripts/russian_assets.py syntax
 PY scripts/russian_assets.py spelling
 PY scripts/editor.py proofread draft.txt
+PY scripts/editor.py proofread letter.txt --lang en-GB
 PY scripts/ru_style.py draft.txt
 PY scripts/assist.py evidence draft.txt source.txt --minilm
 PY scripts/assist.py profile sample.txt --save style.json
 PY scripts/assist.py profile draft.txt --base style.json
 ```
+
+Выбирай язык вычитки по фрагменту. Поддерживаются `ru` (по умолчанию), `en-US`, `en-GB`, `de-DE`, `fr`, `es`, `it`, `pt-BR` и `pt-PT`. Для сравнения версий запусти `python scripts/assist.py check original.md revised.md`. В Markdown отчёт связывает разделы по заголовкам. При смене порядка сторон в договоре проверь, кто кому платит. Изменение порядка слов само по себе не доказывает смену обязательств.
 
 [Многоязычная MiniLM](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2/tree/2c4055b12046f11709e9df2c122e59ffbdc2f900) и токенизатор занимают около 135 МБ. Для сравнения после установки интернет не требуется. Профиль сохраняет показатели стиля без исходного текста. Для добавления образцов укажи старый профиль через `--base` и новый файл через `--save`.
 
